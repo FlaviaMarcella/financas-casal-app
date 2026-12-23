@@ -955,9 +955,9 @@
 
       const pend = Number(data.pendentes_fila_ia) || 0;
       const badge = $('pendingBadge');
-      badge.textContent = pend === 0 ? 'Fila IA em dia ✓' : `${pend} pendente(s) na Fila IA`;
+      badge.textContent = pend === 0 ? 'Tudo categorizado ✓' : `${pend} a revisar`;
       badge.classList.toggle('zero', pend === 0);
-      $('awPend').textContent = `${pend} ${pend === 1 ? 'item' : 'itens'}`;
+      $('awPend').textContent = `${pend} ${pend === 1 ? 'a revisar' : 'a revisar'}`;
 
       const det = data.detalhes || {};
       $('mesFlaviaSaldo').textContent = det.mesada_flavia?.saldo || 'R$ 0,00';
