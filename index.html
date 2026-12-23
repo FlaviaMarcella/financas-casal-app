@@ -1000,8 +1000,7 @@
     let currentData = FALLBACK_DATA;
     let currentIsLive = false;
     let widgetMode = 'discreto';
-    let privacyOn = false;
-    try { privacyOn = localStorage.getItem('fc-privacy') === '1'; } catch (_) {}
+    let privacyOn = true; // Sempre abre com valores ocultos por segurança; toque no 👁️ para revelar
 
     function mask(val) {
       return privacyOn ? 'R$ ••••' : (val || 'R$ 0,00');
@@ -1274,12 +1273,18 @@ Cat 4: $wg("${fullUrl}", json, .widget.top_categorias[3].nome)$ — $wg("${fullU
       });
     });
 
-    // Privacy toggle (👁️)
+    // Privacy toggle (👁️) — sempre volta a ocultar ao sair/minimizar o app
     $('privacyBtn').addEventListener('click', () => {
       privacyOn = !privacyOn;
-      try { localStorage.setItem('fc-privacy', privacyOn ? '1' : '0'); } catch (_) {}
       render(currentData, currentIsLive);
-      showToast(privacyOn ? 'Modo privacidade ativado (valores ocultos).' : 'Valores visíveis.');
+      showToast(privacyOn ? 'Valores ocultos.' : 'Valores visíveis.');
+    });
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden && !privacyOn) {
+        privacyOn = true;
+        render(currentData, currentIsLive);
+      }
     });
 
     // Native <dialog> settings + light-dismiss fallback
