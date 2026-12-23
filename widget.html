@@ -177,6 +177,7 @@
       } else {
         const p = pctNum(w.pct_gasto_teto);
         const cor = p > 100 ? '#f87171' : p >= 80 ? '#fbbf24' : '#34d399';
+        const top3 = (w.top_categorias || []).slice(0, 3);
         root.innerHTML = `
           <div class="head"><span>Finanças • ${esc(mes)}</span><span class="status" style="color:${cor};">● ${esc(w.status_mes)}</span></div>
           <div>
@@ -187,7 +188,16 @@
             <div><div class="k">Investido</div><div class="v inv">${esc(data.kpis?.taxa_investimento || '0%')}</div></div>
             <div><div class="k">Reserva</div><div class="v pos">${esc(data.detalhes?.reserva_emergencia || '0%')}</div></div>
             <div><div class="k">Revisar</div><div class="v warn">${pend}</div></div>
-          </div>`;
+          </div>
+          ${top3.length ? `
+          <div style="border-block-start:1px solid rgba(255,255,255,0.12);padding-block-start:8px;display:grid;gap:4px;">
+            <div class="k" style="margin-block-end:1px;">Top categorias (% do teto)</div>
+            ${top3.map(c => {
+              const cp = pctNum(c.uso_pct);
+              const cls = cp > 100 ? 'neg' : cp >= 80 ? 'warn' : 'pos';
+              return `<div class="cat-row" style="font-size:12px;"><span class="cat-name">${esc(c.nome)}</span><strong class="${cls}">${esc(c.uso_pct)}</strong></div>`;
+            }).join('')}
+          </div>` : ''}`;
       }
     }
 
