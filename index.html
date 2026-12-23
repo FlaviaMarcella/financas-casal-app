@@ -11,7 +11,7 @@
     } catch (_) {}
   </script>
   <meta name="theme-color" content="#0f172a">
-  <meta name="description" content="Painel financeiro do casal Flávia & Gabriel — Conta Única + Mesada, Open Finance e investimentos.">
+  <meta name="description" content="Painel financeiro mensal do casal Flávia & Gabriel — Entradas × Gastos, Orçamento (%) e Widget Android discreto.">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -43,12 +43,8 @@
       --font: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
     }
 
-    :root:has(> head > meta[name="color-scheme"][content="dark"]) {
-      color-scheme: dark;
-    }
-    :root:has(> head > meta[name="color-scheme"][content="light"]) {
-      color-scheme: light;
-    }
+    :root:has(> head > meta[name="color-scheme"][content="dark"]) { color-scheme: dark; }
+    :root:has(> head > meta[name="color-scheme"][content="light"]) { color-scheme: light; }
 
     *, *::before, *::after { box-sizing: border-box; }
 
@@ -79,7 +75,7 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
+      gap: 10px;
       margin-block-end: 18px;
     }
 
@@ -133,7 +129,7 @@
     .topbar-actions {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
       flex-shrink: 0;
     }
 
@@ -151,19 +147,28 @@
     }
     .icon-btn:hover { background: var(--surface-2); }
     .icon-btn:active { transform: scale(0.95); }
+    .icon-btn.active {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-color: var(--accent);
+    }
     .icon-btn.spinning svg { animation: spin 0.8s linear infinite; }
 
     @keyframes spin { to { transform: rotate(360deg); } }
 
     .month-chip {
-      padding: 7px 12px;
+      padding: 7px 11px;
       border-radius: 999px;
       background: var(--surface);
       border: 1px solid var(--border);
-      font-size: 0.8rem;
+      font-size: 0.78rem;
       font-weight: 600;
       color: var(--text);
       font-variant-numeric: tabular-nums;
+      display: none;
+    }
+    @media (min-width: 480px) {
+      .month-chip { display: inline-flex; }
     }
 
     /* Desktop navigation */
@@ -176,7 +181,6 @@
       border-radius: 13px;
       padding: 5px;
     }
-
     @media (min-width: 760px) {
       .desktop-nav { display: flex; }
     }
@@ -217,7 +221,6 @@
       padding-inline: 6px;
       z-index: 20;
     }
-
     @media (min-width: 760px) {
       .bottom-nav { display: none; }
     }
@@ -244,7 +247,7 @@
     .view.active { display: block; animation: fadeIn 0.2s ease; }
     @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
 
-    /* Hero card */
+    /* Monthly Hero Card (Entradas x Gastos) */
     .hero-card {
       background: var(--hero-bg);
       color: #f8fafc;
@@ -256,41 +259,26 @@
 
     .hero-top {
       display: flex;
-      align-items: flex-start;
+      align-items: center;
       justify-content: space-between;
-      gap: 12px;
-      margin-block-end: 16px;
+      gap: 10px;
+      margin-block-end: 14px;
     }
 
     .hero-label {
-      font-size: 0.78rem;
+      font-size: 0.76rem;
       text-transform: uppercase;
       letter-spacing: 0.06em;
-      color: rgba(241, 245, 249, 0.72);
+      color: rgba(241, 245, 249, 0.74);
       font-weight: 600;
-      margin-block-end: 4px;
-    }
-
-    .hero-value {
-      font-size: clamp(1.75rem, 6vw, 2.35rem);
-      font-weight: 800;
-      letter-spacing: -0.03em;
-      font-variant-numeric: tabular-nums;
-      line-height: 1.1;
-    }
-
-    .hero-sub {
-      margin-block-start: 6px;
-      font-size: 0.82rem;
-      color: rgba(241, 245, 249, 0.78);
     }
 
     .pending-badge {
-      padding: 6px 11px;
+      padding: 5px 11px;
       border-radius: 999px;
       background: rgba(251, 191, 36, 0.18);
       color: #fde68a;
-      font-size: 0.75rem;
+      font-size: 0.74rem;
       font-weight: 600;
       white-space: nowrap;
       flex-shrink: 0;
@@ -300,11 +288,60 @@
       color: #a7f3d0;
     }
 
+    .hero-flow {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+      margin-block-end: 14px;
+    }
+
+    .hero-flow-label {
+      font-size: 0.76rem;
+      color: rgba(241, 245, 249, 0.72);
+      margin-block-end: 3px;
+    }
+
+    .hero-flow-val {
+      font-size: clamp(1.35rem, 5vw, 1.85rem);
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.15;
+    }
+    .hero-flow-val.pos { color: #6ee7b7; }
+    .hero-flow-val.neg { color: #fca5a5; }
+
+    .hero-bar-wrap {
+      margin-block-end: 14px;
+    }
+    .hero-bar-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.75rem;
+      color: rgba(241, 245, 249, 0.78);
+      margin-block-end: 6px;
+    }
+    .hero-bar-track {
+      inline-size: 100%;
+      block-size: 8px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.14);
+      overflow: hidden;
+    }
+    .hero-bar-fill {
+      block-size: 100%;
+      border-radius: 999px;
+      background: #34d399;
+      transition: inline-size 0.35s ease;
+    }
+    .hero-bar-fill.warn { background: #fbbf24; }
+    .hero-bar-fill.danger { background: #f87171; }
+
     .hero-metrics {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 10px;
-      padding-block-start: 14px;
+      padding-block-start: 13px;
       border-block-start: 1px solid rgba(255, 255, 255, 0.12);
     }
 
@@ -314,12 +351,10 @@
       margin-block-end: 2px;
     }
     .hero-metric-val {
-      font-size: 1rem;
+      font-size: 0.96rem;
       font-weight: 700;
       font-variant-numeric: tabular-nums;
     }
-    .hero-metric-val.pos { color: #6ee7b7; }
-    .hero-metric-val.neg { color: #fca5a5; }
     .hero-metric-val.inv { color: #93c5fd; }
 
     /* Cards & Grids */
@@ -373,7 +408,7 @@
     .pill.coffee { background: var(--coffee-soft); color: var(--coffee); }
 
     .big-num {
-      font-size: 1.45rem;
+      font-size: 1.4rem;
       font-weight: 800;
       letter-spacing: -0.025em;
       font-variant-numeric: tabular-nums;
@@ -398,6 +433,28 @@
       font-variant-numeric: tabular-nums;
     }
 
+    /* Expandable Patrimônio (discreet by default) */
+    details.patrimonio-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 18px;
+      box-shadow: var(--shadow);
+    }
+    details.patrimonio-box summary {
+      list-style: none;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--muted);
+    }
+    details.patrimonio-box summary::-webkit-details-marker { display: none; }
+    details.patrimonio-box[open] summary { margin-block-end: 12px; }
+
     /* Progress bar */
     .bar-track {
       inline-size: 100%;
@@ -418,10 +475,7 @@
     .bar-fill.pos { background: var(--positive); }
 
     /* Budget rows */
-    .budget-list {
-      display: grid;
-      gap: 12px;
-    }
+    .budget-list { display: grid; gap: 12px; }
     .budget-item {
       padding-block-end: 12px;
       border-block-end: 1px solid var(--border);
@@ -463,7 +517,33 @@
     .account-bal.neg { color: var(--danger); }
     .account-bal.pos { color: var(--positive); }
 
-    /* Android Widget Mockup */
+    /* Android Widget Picker & Mockup */
+    .widget-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-block-end: 14px;
+    }
+    .w-pill {
+      flex: 1 1 130px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 9px 12px;
+      border-radius: 12px;
+      cursor: pointer;
+      text-align: center;
+      transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+    .w-pill[aria-pressed="true"] {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-color: var(--accent);
+    }
+
     .widget-stage {
       background: linear-gradient(135deg, #1e293b 0%, #334155 100%);
       border-radius: 24px;
@@ -471,10 +551,11 @@
       margin-block-end: 14px;
       display: grid;
       place-items: center;
+      gap: 10px;
     }
     .android-widget {
-      inline-size: min(100%, 340px);
-      background: rgba(15, 23, 42, 0.92);
+      inline-size: min(100%, 345px);
+      background: rgba(15, 23, 42, 0.94);
       color: #f8fafc;
       border: 1px solid rgba(255, 255, 255, 0.14);
       border-radius: 22px;
@@ -487,24 +568,32 @@
       align-items: center;
       font-size: 0.75rem;
       color: #94a3b8;
-      margin-block-end: 6px;
+      margin-block-end: 8px;
     }
-    .aw-pat {
+    .aw-big {
       font-size: 1.55rem;
       font-weight: 800;
       letter-spacing: -0.025em;
       font-variant-numeric: tabular-nums;
-      margin-block-end: 12px;
+      margin-block-end: 6px;
     }
     .aw-grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 8px;
       padding-block-start: 10px;
+      margin-block-start: 10px;
       border-block-start: 1px solid rgba(255, 255, 255, 0.1);
     }
     .aw-k { font-size: 0.68rem; color: #94a3b8; }
     .aw-v { font-size: 0.88rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+    .aw-cat-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.8rem;
+      padding-block: 4px;
+    }
 
     .code-box {
       background: var(--surface-2);
@@ -512,7 +601,7 @@
       border-radius: var(--radius-sm);
       padding: 12px;
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 0.78rem;
+      font-size: 0.76rem;
       overflow-x: auto;
       white-space: pre-wrap;
       word-break: break-all;
@@ -534,18 +623,11 @@
       cursor: pointer;
       transition: opacity 0.15s ease, background 0.15s ease;
     }
-    .btn-primary {
-      background: var(--accent);
-      color: #062825;
-    }
-    .btn-secondary {
-      background: var(--surface-2);
-      color: var(--text);
-      border-color: var(--border);
-    }
+    .btn-primary { background: var(--accent); color: #062825; }
+    .btn-secondary { background: var(--surface-2); color: var(--text); border-color: var(--border); }
     .btn:hover { opacity: 0.9; }
 
-    /* Native Modal Dialog (Modern Web Guidance) */
+    /* Native Modal Dialog */
     dialog {
       inline-size: min(92dvw, 440px);
       border: 1px solid var(--border);
@@ -555,38 +637,23 @@
       padding: 20px;
       box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
     }
-    dialog:modal {
-      overscroll-behavior: contain;
-    }
+    dialog:modal { overscroll-behavior: contain; }
     dialog::backdrop {
       background: rgba(2, 6, 23, 0.6);
       backdrop-filter: blur(4px);
       overflow: hidden;
       overscroll-behavior: contain;
     }
-
     .dialog-head {
       display: flex;
       align-items: center;
       justify-content: space-between;
       margin-block-end: 14px;
     }
-    .dialog-head h1 {
-      margin: 0;
-      font-size: 1.05rem;
-      font-weight: 700;
-    }
+    .dialog-head h1 { margin: 0; font-size: 1.05rem; font-weight: 700; }
 
-    .field {
-      display: grid;
-      gap: 6px;
-      margin-block-end: 14px;
-    }
-    .field label {
-      font-size: 0.8rem;
-      font-weight: 600;
-      color: var(--muted);
-    }
+    .field { display: grid; gap: 6px; margin-block-end: 14px; }
+    .field label { font-size: 0.8rem; font-weight: 600; color: var(--muted); }
     .field input, .field select {
       inline-size: 100%;
       padding: 10px 12px;
@@ -597,7 +664,6 @@
       font-family: inherit;
       font-size: 0.88rem;
     }
-
     .dialog-actions {
       display: flex;
       justify-content: flex-end;
@@ -637,12 +703,15 @@
           <h1>Finanças do Casal</h1>
           <div class="brand-sub">
             <span id="statusDot" class="status-dot demo"></span>
-            <span id="statusText">Snapshot Dez/2026 • conecte sua URL</span>
+            <span id="statusText">Snapshot Dez/2026 • toque em ⚙️</span>
           </div>
         </div>
       </div>
       <div class="topbar-actions">
         <span id="monthChip" class="month-chip">2026-12</span>
+        <button id="privacyBtn" type="button" class="icon-btn" aria-label="Ocultar ou mostrar valores em reais" title="Modo privacidade (ocultar R$)">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+        </button>
         <button id="refreshBtn" type="button" class="icon-btn" aria-label="Atualizar dados da planilha" title="Atualizar agora">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>
         </button>
@@ -653,65 +722,56 @@
     </header>
 
     <nav class="desktop-nav" role="tablist" aria-label="Seções do painel">
-      <button type="button" class="nav-tab" role="tab" data-view="home" aria-selected="true">Visão Geral</button>
+      <button type="button" class="nav-tab" role="tab" data-view="home" aria-selected="true">Mês do Casal</button>
       <button type="button" class="nav-tab" role="tab" data-view="budget" aria-selected="false">Orçamento (%)</button>
       <button type="button" class="nav-tab" role="tab" data-view="accounts" aria-selected="false">Contas &amp; Cartões</button>
       <button type="button" class="nav-tab" role="tab" data-view="widget" aria-selected="false">Widget Android</button>
     </nav>
 
     <main>
-      <!-- VIEW 1: VISÃO GERAL -->
+      <!-- VIEW 1: CONSOLIDADO MENSAL DO CASAL -->
       <section id="view-home" class="view active">
         <div class="hero-card">
           <div class="hero-top">
-            <div>
-              <div class="hero-label">Patrimônio Líquido Total</div>
-              <div id="kpiPatrimonio" class="hero-value">R$ 124.699,85</div>
-              <div id="kpiPatrimonioSub" class="hero-sub">Carteira: R$ 110.456 • Caixa: R$ 15.854</div>
-            </div>
-            <div id="pendingBadge" class="pending-badge">0 pendentes na Fila IA</div>
+            <div class="hero-label">Consolidado Mensal • <span id="heroMonthLabel">2026-12</span></div>
+            <div id="pendingBadge" class="pending-badge zero">Tudo categorizado ✓</div>
           </div>
+
+          <div class="hero-flow">
+            <div>
+              <div class="hero-flow-label">Entradas do mês</div>
+              <div id="kpiReceita" class="hero-flow-val pos">R$ 1.700,00</div>
+            </div>
+            <div>
+              <div class="hero-flow-label">Gastos do mês</div>
+              <div id="kpiDespesas" class="hero-flow-val neg">R$ 1.311,71</div>
+            </div>
+          </div>
+
+          <div class="hero-bar-wrap">
+            <div class="hero-bar-meta">
+              <span>Uso do teto mensal de despesas</span>
+              <strong id="heroPctTeto">31,8% • No verde</strong>
+            </div>
+            <div class="hero-bar-track">
+              <div id="heroBarFill" class="hero-bar-fill" style="inline-size: 31.8%;"></div>
+            </div>
+          </div>
+
           <div class="hero-metrics">
             <div>
-              <div class="hero-metric-label">Receita</div>
-              <div id="kpiReceita" class="hero-metric-val pos">R$ 1.700,00</div>
-            </div>
-            <div>
-              <div class="hero-metric-label">Despesas</div>
-              <div id="kpiDespesas" class="hero-metric-val neg">R$ 1.311,71</div>
-            </div>
-            <div>
               <div class="hero-metric-label">Investido</div>
+              <div id="kpiInvestido" class="hero-metric-val inv">R$ 330</div>
+            </div>
+            <div>
+              <div class="hero-metric-label">Sobra livre</div>
+              <div id="kpiSobra" class="hero-metric-val">R$ 58</div>
+            </div>
+            <div>
+              <div class="hero-metric-label">Taxa invest.</div>
               <div id="kpiTaxa" class="hero-metric-val inv">19,4%</div>
             </div>
           </div>
-        </div>
-
-        <div class="grid-2">
-          <article class="card">
-            <div class="card-head">
-              <h2 class="card-title">Investido vs. Sobra</h2>
-              <span class="pill pos">Meta 20%</span>
-            </div>
-            <div id="investSub" class="big-num">19,4%</div>
-            <div class="kv-list">
-              <div class="kv-row"><span>Aportado no mês</span><strong id="kpiInvestido">R$ 330,00</strong></div>
-              <div class="kv-row"><span>Sobra livre em caixa</span><strong id="kpiSobra">R$ 58,29</strong></div>
-            </div>
-          </article>
-
-          <article class="card">
-            <div class="card-head">
-              <h2 class="card-title">Reserva de Emergência</h2>
-              <span class="pill">6 meses</span>
-            </div>
-            <div id="resPct" class="big-num">44,6%</div>
-            <div class="bar-track"><div id="resBar" class="bar-fill pos" style="inline-size: 44.6%;"></div></div>
-            <div class="kv-list">
-              <div class="kv-row"><span>Acumulado (Caixinhas + Espécie)</span><strong>R$ 8.214,96</strong></div>
-              <div class="kv-row"><span>Alvo dinâmico</span><strong>R$ 18.408,00</strong></div>
-            </div>
-          </article>
         </div>
 
         <div class="grid-2">
@@ -740,17 +800,30 @@
           </article>
         </div>
 
-        <article class="card">
-          <div class="card-head">
-            <h2 class="card-title">Estoque Café 60kg • CEPEA/ESALQ</h2>
-            <span class="pill coffee">60 sacas</span>
-          </div>
-          <div id="cafeValor" class="big-num">R$ 101.409,60</div>
-          <div class="kv-list">
-            <div class="kv-row"><span>Cotação Arábica / Conilon</span><strong>R$ 1.690 / R$ 824</strong></div>
-            <div class="kv-row"><span>Resultado acumulado</span><strong style="color: var(--positive);">+R$ 5.409,60</strong></div>
-          </div>
-        </article>
+        <div class="grid-2">
+          <article class="card">
+            <div class="card-head">
+              <h2 class="card-title">Reserva de Emergência</h2>
+              <span class="pill pos">6 meses</span>
+            </div>
+            <div id="resPct" class="big-num">44,6%</div>
+            <div class="bar-track"><div id="resBar" class="bar-fill pos" style="inline-size: 44.6%;"></div></div>
+            <div class="kv-list">
+              <div class="kv-row"><span>Progresso do alvo</span><strong>Meta 100%</strong></div>
+            </div>
+          </article>
+
+          <details class="patrimonio-box">
+            <summary>
+              <span>Patrimônio &amp; Estoque Café (discreto)</span>
+              <span class="pill">Toque p/ abrir</span>
+            </summary>
+            <div id="kpiPatrimonio" class="big-num">R$ 124.699,85</div>
+            <div class="kv-list">
+              <div class="kv-row"><span>Estoque Café 60kg (CEPEA)</span><strong id="cafeValor">R$ 101.409,60</strong></div>
+            </div>
+          </details>
+        </div>
       </section>
 
       <!-- VIEW 2: ORÇAMENTO -->
@@ -775,39 +848,28 @@
         </article>
       </section>
 
-      <!-- VIEW 4: WIDGET ANDROID -->
+      <!-- VIEW 4: WIDGET ANDROID (3 VISÕES SEGURAS) -->
       <section id="view-widget" class="view">
+        <div class="widget-pills" role="group" aria-label="Escolher visão do Widget Android">
+          <button type="button" class="w-pill" data-wmode="discreto" aria-pressed="true">1. Termômetro (%) • Zero R$</button>
+          <button type="button" class="w-pill" data-wmode="mensal" aria-pressed="false">2. Fluxo Mensal (com 👁️)</button>
+          <button type="button" class="w-pill" data-wmode="categorias" aria-pressed="false">3. Top Categorias (%)</button>
+        </div>
+
         <div class="widget-stage">
-          <div class="android-widget">
-            <div class="aw-head">
-              <span>Finanças • F&amp;G</span>
-              <span id="awMonth">2026-12</span>
-            </div>
-            <div id="awPatrimonio" class="aw-pat">R$ 124.699,85</div>
-            <div class="aw-grid">
-              <div>
-                <div class="aw-k">Receita</div>
-                <div id="awRec" class="aw-v" style="color:#6ee7b7;">R$ 1.700</div>
-              </div>
-              <div>
-                <div class="aw-k">Despesas</div>
-                <div id="awDesp" class="aw-v" style="color:#fca5a5;">R$ 1.312</div>
-              </div>
-              <div>
-                <div class="aw-k">Fila IA</div>
-                <div id="awPend" class="aw-v" style="color:#fde68a;">0 itens</div>
-              </div>
-            </div>
-          </div>
+          <div id="androidWidgetMock" class="android-widget"></div>
+          <span id="widgetSecurityNote" style="font-size:0.75rem; color:#cbd5e1; text-align:center;">
+            Segurança máxima: nenhum valor em R$ exposto na tela inicial.
+          </span>
         </div>
 
         <article class="card">
           <div class="card-head">
-            <h2 class="card-title">Fórmulas prontas para KWGT (Android)</h2>
-            <span class="pill">Atualiza a cada 30 min</span>
+            <h2 id="kwgtTitle" class="card-title">Fórmulas KWGT — Visão 1 (Termômetro Discreto)</h2>
+            <span class="pill pos">Seguro</span>
           </div>
-          <p style="margin: 0 0 10px; font-size: 0.86rem; color: var(--muted);">
-            Configure sua URL e Token no botão ⚙️ acima para gerar automaticamente as fórmulas do seu widget Android:
+          <p style="margin: 0 0 10px; font-size: 0.85rem; color: var(--muted);">
+            Configure sua URL e Token em ⚙️ para preencher automaticamente a URL nas fórmulas abaixo:
           </p>
           <div id="kwgtCode" class="code-box"></div>
           <button id="copyKwgtBtn" type="button" class="btn btn-primary">Copiar fórmulas KWGT</button>
@@ -820,7 +882,7 @@
   <nav class="bottom-nav" role="tablist" aria-label="Navegação principal">
     <button type="button" class="bnav-btn" role="tab" data-view="home" aria-selected="true">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10.5 12 3l9 7.5V21a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg>
-      <span>Resumo</span>
+      <span>Mês</span>
     </button>
     <button type="button" class="bnav-btn" role="tab" data-view="budget" aria-selected="false">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21.21 15.89A10 10 0 1 1 8 2.83"/><path d="M22 12A10 10 0 0 0 12 2v10z"/></svg>
@@ -860,7 +922,7 @@
         </select>
       </div>
       <p style="margin:0; font-size:0.78rem; color: var(--muted);">
-        Sua URL e token ficam salvos apenas no seu aparelho (localStorage) — nunca são enviados para terceiros.
+        Sua URL e token ficam salvos apenas no seu aparelho (localStorage).
       </p>
       <div class="dialog-actions">
         <button type="submit" value="cancel" class="btn btn-secondary">Cancelar</button>
@@ -880,8 +942,19 @@
         receita: 'R$ 1.700,00',
         despesas: 'R$ 1.311,71',
         taxa_investimento: '19,4%',
-        investido_sub: 'Investido: R$ 330',
-        sobra_sub: 'Sobra: R$ 58'
+        investido_sub: 'Investido: R$ 330  •  Sobra: R$ 58',
+        sobra_sub: ''
+      },
+      widget: {
+        pct_gasto_teto: '31,8%',
+        pct_gasto_receita: '77,2%',
+        status_mes: 'No verde',
+        top_categorias: [
+          { nome: 'Lazer & Viagens (Casal)', uso_pct: '154,7%' },
+          { nome: 'Casa & Manutenção', uso_pct: '97,7%' },
+          { nome: 'Assinaturas & Serviços', uso_pct: '72,1%' },
+          { nome: 'Moradia', uso_pct: '59,2%' }
+        ]
       },
       detalhes: {
         mesada_flavia: { saldo: 'R$ 0,00', liberado: 'R$ 0,00', gasto: 'R$ 168,09' },
@@ -915,6 +988,15 @@
     };
 
     const $ = (id) => document.getElementById(id);
+    let currentData = FALLBACK_DATA;
+    let currentIsLive = false;
+    let widgetMode = 'discreto';
+    let privacyOn = false;
+    try { privacyOn = localStorage.getItem('fc-privacy') === '1'; } catch (_) {}
+
+    function mask(val) {
+      return privacyOn ? 'R$ ••••' : (val || 'R$ 0,00');
+    }
 
     function showToast(msg) {
       const t = $('toast');
@@ -929,50 +1011,77 @@
       return Number.isFinite(n) ? n : 0;
     }
 
+    function parseBRL(str) {
+      const n = parseFloat(String(str || '0').replace(/[^\d.,-]/g, '').replace(/\./g, '').replace(',', '.'));
+      return Number.isFinite(n) ? n : 0;
+    }
+
     function escapeHtml(str) {
       const div = document.createElement('div');
       div.textContent = String(str ?? '');
       return div.innerHTML;
     }
 
-    function render(data, isLive) {
-      $('monthChip').textContent = data.mes || '—';
-      $('awMonth').textContent = data.mes || '—';
-      $('kpiPatrimonio').textContent = data.kpis?.patrimonio || 'R$ 0,00';
-      $('awPatrimonio').textContent = data.kpis?.patrimonio || 'R$ 0,00';
-      $('kpiReceita').textContent = data.kpis?.receita || 'R$ 0,00';
-      $('awRec').textContent = data.kpis?.receita || 'R$ 0,00';
-      $('kpiDespesas').textContent = data.kpis?.despesas || 'R$ 0,00';
-      $('awDesp').textContent = data.kpis?.despesas || 'R$ 0,00';
-      $('kpiTaxa').textContent = data.kpis?.taxa_investimento || '0%';
-      $('investSub').textContent = data.kpis?.taxa_investimento || '0%';
+    function computeWidgetSummary(data) {
+      if (data.widget && data.widget.pct_gasto_teto) return data.widget;
+      const desp = parseBRL(data.kpis?.despesas);
+      const tetoTotal = (data.orcamento || []).reduce((acc, o) => acc + parseBRL(o.teto), 0) || 4130;
+      const pct = tetoTotal > 0 ? (desp / tetoTotal) * 100 : 0;
+      const top = (data.orcamento || [])
+        .map(o => ({ nome: o.categoria, uso_pct: o.uso_pct, uso_num: parsePct(o.uso_pct) }))
+        .sort((a, b) => b.uso_num - a.uso_num)
+        .slice(0, 4);
+      return {
+        pct_gasto_teto: `${pct.toFixed(1).replace('.', ',')}%`,
+        status_mes: pct > 100 ? 'Acima do teto' : pct >= 80 ? 'Atenção' : 'No verde',
+        top_categorias: top
+      };
+    }
 
-      const invSub = String(data.kpis?.investido_sub || '');
+    function render(data, isLive) {
+      currentData = data;
+      currentIsLive = isLive;
+
+      $('privacyBtn').classList.toggle('active', privacyOn);
+      $('monthChip').textContent = data.mes || '—';
+      $('heroMonthLabel').textContent = data.mes || '—';
+
+      $('kpiReceita').textContent = mask(data.kpis?.receita);
+      $('kpiDespesas').textContent = mask(data.kpis?.despesas);
+      $('kpiTaxa').textContent = data.kpis?.taxa_investimento || '0%';
+      $('kpiPatrimonio').textContent = mask(data.kpis?.patrimonio);
+
+      const invSub = `${data.kpis?.investido_sub || ''} ${data.kpis?.sobra_sub || ''}`;
       const mInv = invSub.match(/Investido:\s*(R\$\s*[\d.,]+)/i);
-      const mSob = invSub.match(/Sobra:\s*(R\$\s*[\d.,-]+)/i) || String(data.kpis?.sobra_sub || '').match(/Sobra:\s*(R\$\s*[\d.,-]+)/i);
-      if (mInv) $('kpiInvestido').textContent = mInv[1];
-      if (mSob) $('kpiSobra').textContent = mSob[1];
+      const mSob = invSub.match(/Sobra:\s*(R\$\s*[\d.,-]+)/i);
+      $('kpiInvestido').textContent = mask(mInv ? mInv[1] : 'R$ 0');
+      $('kpiSobra').textContent = mask(mSob ? mSob[1] : 'R$ 0');
+
+      const w = computeWidgetSummary(data);
+      const pctTetoNum = parsePct(w.pct_gasto_teto);
+      $('heroPctTeto').textContent = `${w.pct_gasto_teto} • ${w.status_mes}`;
+      const bar = $('heroBarFill');
+      bar.style.inlineSize = `${Math.min(100, Math.max(0, pctTetoNum))}%`;
+      bar.className = `hero-bar-fill ${pctTetoNum > 100 ? 'danger' : pctTetoNum >= 80 ? 'warn' : ''}`;
 
       const pend = Number(data.pendentes_fila_ia) || 0;
       const badge = $('pendingBadge');
       badge.textContent = pend === 0 ? 'Tudo categorizado ✓' : `${pend} a revisar`;
       badge.classList.toggle('zero', pend === 0);
-      $('awPend').textContent = `${pend} ${pend === 1 ? 'a revisar' : 'a revisar'}`;
 
       const det = data.detalhes || {};
-      $('mesFlaviaSaldo').textContent = det.mesada_flavia?.saldo || 'R$ 0,00';
-      $('mesFlaviaLib').textContent = det.mesada_flavia?.liberado || 'R$ 0,00';
-      $('mesFlaviaGasto').textContent = det.mesada_flavia?.gasto || 'R$ 0,00';
-      $('mesGabrielSaldo').textContent = det.mesada_gabriel?.saldo || 'R$ 0,00';
-      $('mesGabrielLib').textContent = det.mesada_gabriel?.liberado || 'R$ 0,00';
-      $('mesGabrielGasto').textContent = det.mesada_gabriel?.gasto || 'R$ 0,00';
-      $('cafeValor').textContent = det.cafe_60kg || 'R$ 0,00';
+      $('mesFlaviaSaldo').textContent = mask(det.mesada_flavia?.saldo);
+      $('mesFlaviaLib').textContent = mask(det.mesada_flavia?.liberado);
+      $('mesFlaviaGasto').textContent = mask(det.mesada_flavia?.gasto);
+      $('mesGabrielSaldo').textContent = mask(det.mesada_gabriel?.saldo);
+      $('mesGabrielLib').textContent = mask(det.mesada_gabriel?.liberado);
+      $('mesGabrielGasto').textContent = mask(det.mesada_gabriel?.gasto);
+      $('cafeValor').textContent = mask(det.cafe_60kg);
 
       const resPctNum = parsePct(det.reserva_emergencia);
       $('resPct').textContent = det.reserva_emergencia || '0%';
       $('resBar').style.inlineSize = `${Math.min(100, Math.max(0, resPctNum))}%`;
 
-      // Status indicator
       const dot = $('statusDot');
       const txt = $('statusText');
       if (isLive) {
@@ -985,15 +1094,14 @@
       }
 
       // Budget list
-      const bList = $('budgetList');
-      bList.innerHTML = (data.orcamento || []).map(item => {
+      $('budgetList').innerHTML = (data.orcamento || []).map(item => {
         const pct = parsePct(item.uso_pct);
         const cls = pct > 100 ? 'danger' : pct >= 80 ? 'warn' : 'pos';
         return `
           <div class="budget-item">
             <div class="budget-top">
               <span class="budget-name">${escapeHtml(item.categoria)}</span>
-              <span class="budget-nums"><strong>${escapeHtml(item.realizado)}</strong> / ${escapeHtml(item.teto)}</span>
+              <span class="budget-nums"><strong>${escapeHtml(mask(item.realizado))}</strong> / ${escapeHtml(mask(item.teto))}</span>
             </div>
             <div class="bar-track">
               <div class="bar-fill ${cls}" style="inline-size: ${Math.min(100, Math.max(0, pct))}%;"></div>
@@ -1006,23 +1114,22 @@
       }).join('');
 
       // Accounts list
-      const aList = $('accountsList');
-      aList.innerHTML = (data.contas || [])
+      $('accountsList').innerHTML = (data.contas || [])
         .filter(c => c.nome && !String(c.nome).toUpperCase().includes('CAIXA DISPON'))
         .map(c => {
           const isNeg = String(c.saldo || '').trim().startsWith('-');
-          const sub = [c.titular, c.tipo, c.status && c.status !== '—' ? c.status : ''].filter(Boolean).join(' • ');
+          const sub = [c.titular, c.tipo, !privacyOn && c.status && c.status !== '—' ? c.status : ''].filter(Boolean).join(' • ');
           return `
             <div class="account-row">
               <div>
                 <div class="account-name">${escapeHtml(c.nome)}</div>
                 <div class="account-meta">${escapeHtml(sub)}</div>
               </div>
-              <div class="account-bal ${isNeg ? 'neg' : 'pos'}">${escapeHtml(c.saldo)}</div>
+              <div class="account-bal ${isNeg ? 'neg' : 'pos'}">${escapeHtml(mask(c.saldo))}</div>
             </div>`;
         }).join('');
 
-      updateKwgtSnippet();
+      renderWidgetPreview();
     }
 
     function getSavedConfig() {
@@ -1031,22 +1138,78 @@
           url: localStorage.getItem('fc-api-url') || '',
           token: localStorage.getItem('fc-api-token') || ''
         };
-      } catch (_) {
-        return { url: '', token: '' };
-      }
+      } catch (_) { return { url: '', token: '' }; }
     }
 
-    function updateKwgtSnippet() {
+    function renderWidgetPreview() {
+      const data = currentData;
+      const w = computeWidgetSummary(data);
       const { url, token } = getSavedConfig();
       const fullUrl = url && token
         ? `${url}?token=${encodeURIComponent(token)}`
         : 'SUA_URL_APPS_SCRIPT?token=SEU_SYNC_SECRET';
-      $('kwgtCode').textContent =
-`Patrimônio: $wg("${fullUrl}", json, .kpis.patrimonio)$
-Receita:    $wg("${fullUrl}", json, .kpis.receita)$
-Despesas:   $wg("${fullUrl}", json, .kpis.despesas)$
-Investido:  $wg("${fullUrl}", json, .kpis.taxa_investimento)$
-Fila IA:    $wg("${fullUrl}", json, .pendentes_fila_ia)$ pendentes`;
+      const pend = Number(data.pendentes_fila_ia) || 0;
+      const mock = $('androidWidgetMock');
+
+      if (widgetMode === 'discreto') {
+        const pctNum = parsePct(w.pct_gasto_teto);
+        const cor = pctNum > 100 ? '#f87171' : pctNum >= 80 ? '#fbbf24' : '#34d399';
+        mock.innerHTML = `
+          <div class="aw-head"><span>Finanças • Mês ${escapeHtml(data.mes)}</span><span style="color:${cor};font-weight:700;">● ${escapeHtml(w.status_mes)}</span></div>
+          <div class="aw-big">${escapeHtml(w.pct_gasto_teto)} <span style="font-size:0.85rem;font-weight:500;color:#94a3b8;">do teto mensal</span></div>
+          <div class="hero-bar-track" style="margin-block:8px 4px;"><div class="hero-bar-fill" style="inline-size:${Math.min(100, pctNum)}%;background:${cor};"></div></div>
+          <div class="aw-grid">
+            <div><div class="aw-k">Investido</div><div class="aw-v" style="color:#93c5fd;">${escapeHtml(data.kpis?.taxa_investimento || '0%')}</div></div>
+            <div><div class="aw-k">Reserva</div><div class="aw-v" style="color:#6ee7b7;">${escapeHtml(data.detalhes?.reserva_emergencia || '0%')}</div></div>
+            <div><div class="aw-k">Revisar</div><div class="aw-v" style="color:#fde68a;">${pend}</div></div>
+          </div>`;
+        $('widgetSecurityNote').textContent = 'Segurança máxima: mostra apenas % e status — nenhum valor em R$ na tela inicial.';
+        $('kwgtTitle').textContent = 'Fórmulas KWGT — Visão 1 (Termômetro Discreto %)';
+        $('kwgtCode').textContent =
+`Uso do Teto: $wg("${fullUrl}", json, .widget.pct_gasto_teto)$
+Status Mês:  $wg("${fullUrl}", json, .widget.status_mes)$
+Investido:   $wg("${fullUrl}", json, .kpis.taxa_investimento)$
+Reserva:     $wg("${fullUrl}", json, .detalhes.reserva_emergencia)$
+A Revisar:   $wg("${fullUrl}", json, .pendentes_fila_ia)$`;
+      } else if (widgetMode === 'mensal') {
+        const invSub = `${data.kpis?.investido_sub || ''} ${data.kpis?.sobra_sub || ''}`;
+        const mSob = invSub.match(/Sobra:\s*(R\$\s*[\d.,-]+)/i);
+        mock.innerHTML = `
+          <div class="aw-head"><span>Fluxo do Casal • ${escapeHtml(data.mes)}</span><span>👁️ toque p/ ocultar</span></div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-block:6px 4px;">
+            <div><div class="aw-k">Entradas</div><div class="aw-big" style="font-size:1.2rem;color:#6ee7b7;margin:0;">${escapeHtml(mask(data.kpis?.receita))}</div></div>
+            <div><div class="aw-k">Gastos</div><div class="aw-big" style="font-size:1.2rem;color:#fca5a5;margin:0;">${escapeHtml(mask(data.kpis?.despesas))}</div></div>
+          </div>
+          <div class="aw-grid">
+            <div><div class="aw-k">Investido</div><div class="aw-v" style="color:#93c5fd;">${escapeHtml(data.kpis?.taxa_investimento || '0%')}</div></div>
+            <div><div class="aw-k">Sobra</div><div class="aw-v">${escapeHtml(mask(mSob ? mSob[1] : 'R$ 0'))}</div></div>
+            <div><div class="aw-k">Teto</div><div class="aw-v" style="color:#6ee7b7;">${escapeHtml(w.pct_gasto_teto)}</div></div>
+          </div>`;
+        $('widgetSecurityNote').textContent = 'Mostra só Entradas × Gastos do mês (nunca patrimônio total) + botão 👁️ para esconder R$.';
+        $('kwgtTitle').textContent = 'Fórmulas KWGT — Visão 2 (Fluxo Mensal com 👁️)';
+        $('kwgtCode').textContent =
+`# Crie uma Global Switch chamada "privado" no KWGT:
+Entradas:  $if(gv(privado), "R$ ••••", wg("${fullUrl}", json, .kpis.receita))$
+Gastos:    $if(gv(privado), "R$ ••••", wg("${fullUrl}", json, .kpis.despesas))$
+Investido: $wg("${fullUrl}", json, .kpis.taxa_investimento)$
+Teto Mês:  $wg("${fullUrl}", json, .widget.pct_gasto_teto)$`;
+      } else {
+        const cats = (w.top_categorias || []).slice(0, 4);
+        mock.innerHTML = `
+          <div class="aw-head"><span>Top Categorias • ${escapeHtml(data.mes)}</span><span>% do teto</span></div>
+          ${cats.map(c => {
+            const p = parsePct(c.uso_pct);
+            const cor = p > 100 ? '#f87171' : p >= 80 ? '#fbbf24' : '#34d399';
+            return `<div class="aw-cat-row"><span>${escapeHtml(c.nome)}</span><strong style="color:${cor};font-variant-numeric:tabular-nums;">${escapeHtml(c.uso_pct)}</strong></div>`;
+          }).join('')}`;
+        $('widgetSecurityNote').textContent = 'Discreto e prático: mostra só as 4 categorias mais altas do mês em % do teto.';
+        $('kwgtTitle').textContent = 'Fórmulas KWGT — Visão 3 (Top Categorias %)';
+        $('kwgtCode').textContent =
+`Cat 1: $wg("${fullUrl}", json, .widget.top_categorias[0].nome)$ — $wg("${fullUrl}", json, .widget.top_categorias[0].uso_pct)$
+Cat 2: $wg("${fullUrl}", json, .widget.top_categorias[1].nome)$ — $wg("${fullUrl}", json, .widget.top_categorias[1].uso_pct)$
+Cat 3: $wg("${fullUrl}", json, .widget.top_categorias[2].nome)$ — $wg("${fullUrl}", json, .widget.top_categorias[2].uso_pct)$
+Cat 4: $wg("${fullUrl}", json, .widget.top_categorias[3].nome)$ — $wg("${fullUrl}", json, .widget.top_categorias[3].uso_pct)$`;
+      }
     }
 
     async function fetchLiveData(silent) {
@@ -1087,7 +1250,26 @@ Fila IA:    $wg("${fullUrl}", json, .pendentes_fila_ia)$ pendentes`;
       });
     });
 
-    // Native <dialog> settings + light-dismiss fallback (Modern Web Guidance)
+    // Widget mode switcher
+    document.querySelectorAll('[data-wmode]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        widgetMode = btn.dataset.wmode;
+        document.querySelectorAll('[data-wmode]').forEach(b =>
+          b.setAttribute('aria-pressed', String(b.dataset.wmode === widgetMode))
+        );
+        renderWidgetPreview();
+      });
+    });
+
+    // Privacy toggle (👁️)
+    $('privacyBtn').addEventListener('click', () => {
+      privacyOn = !privacyOn;
+      try { localStorage.setItem('fc-privacy', privacyOn ? '1' : '0'); } catch (_) {}
+      render(currentData, currentIsLive);
+      showToast(privacyOn ? 'Modo privacidade ativado (valores ocultos).' : 'Valores visíveis.');
+    });
+
+    // Native <dialog> settings + light-dismiss fallback
     const dialog = $('settingsDialog');
     if (!('closedBy' in HTMLDialogElement.prototype)) {
       const outside = (e) => {
@@ -1131,7 +1313,7 @@ Fila IA:    $wg("${fullUrl}", json, .pendentes_fila_ia)$ pendentes`;
         }
       } catch (_) {}
 
-      updateKwgtSnippet();
+      renderWidgetPreview();
       if (url && token) fetchLiveData(false);
       else showToast('Preferências salvas!');
     });
@@ -1147,7 +1329,6 @@ Fila IA:    $wg("${fullUrl}", json, .pendentes_fila_ia)$ pendentes`;
       }
     });
 
-    // Initial load: show cached live data if available, then refresh silently
     try {
       const cached = JSON.parse(localStorage.getItem('fc-last-data') || 'null');
       render(cached || FALLBACK_DATA, Boolean(cached));
