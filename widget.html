@@ -11,43 +11,40 @@
       margin: 0;
       padding: 0;
       inline-size: 100%;
-      block-size: 100%;
       background: #0f172a;
       color: #f8fafc;
       font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
       -webkit-font-smoothing: antialiased;
     }
     body {
-      display: grid;
-      place-items: stretch;
-      padding: 14px 16px;
+      padding: 10px 12px;
     }
     .card {
       display: flex;
       flex-direction: column;
-      justify-content: space-between;
+      gap: 10px;
       inline-size: 100%;
-      block-size: 100%;
       background: linear-gradient(145deg, #0f172a 0%, #162a3a 65%, #0f3d3e 100%);
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      border-radius: 20px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 18px;
       padding: 14px 16px;
     }
     .head {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      font-size: 12px;
+      font-size: 13px;
       color: #94a3b8;
       gap: 8px;
     }
     .status { font-weight: 700; }
     .big {
-      font-size: 26px;
+      font-size: 28px;
       font-weight: 800;
       letter-spacing: -0.03em;
       font-variant-numeric: tabular-nums;
-      margin-block: 4px 2px;
+      margin: 0;
+      line-height: 1.15;
     }
     .big small {
       font-size: 13px;
@@ -60,7 +57,7 @@
       border-radius: 999px;
       background: rgba(255, 255, 255, 0.14);
       overflow: hidden;
-      margin-block: 8px 6px;
+      margin-block: 8px 2px;
     }
     .bar-fill {
       block-size: 100%;
