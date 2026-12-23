@@ -17,27 +17,27 @@
       font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
       -webkit-font-smoothing: antialiased;
     }
-    /* Edge-to-edge card (sem borda dupla dentro do AnyWidget) + respiro inferior p/ badge */
+    /* Proporção compacta para caber 100% sem corte em widgets 4x2 no Android */
     .card {
       display: flex;
       flex-direction: column;
-      gap: 11px;
+      gap: 7px;
       inline-size: 100%;
-      padding: 16px 18px 20px;
+      padding: 10px 14px 12px;
     }
     .head {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      font-size: 12px;
+      font-size: 10.5px;
       font-weight: 600;
       color: #94a3b8;
-      gap: 8px;
+      gap: 6px;
     }
     .badge {
-      padding: 3px 9px;
+      padding: 2px 7px;
       border-radius: 999px;
-      font-size: 11px;
+      font-size: 9.5px;
       font-weight: 700;
       background: rgba(52, 211, 153, 0.14);
       color: #34d399;
@@ -46,29 +46,29 @@
     .badge.warn { background: rgba(251, 191, 36, 0.16); color: #fbbf24; }
     .badge.neg { background: rgba(248, 113, 113, 0.16); color: #f87171; }
     .big {
-      font-size: 30px;
+      font-size: 22px;
       font-weight: 800;
-      letter-spacing: -0.03em;
+      letter-spacing: -0.025em;
       font-variant-numeric: tabular-nums;
       margin: 0;
       line-height: 1.1;
     }
     .big small {
-      font-size: 13px;
+      font-size: 10.5px;
       font-weight: 500;
       color: #94a3b8;
     }
     .bar-track {
       inline-size: 100%;
-      block-size: 7px;
+      block-size: 5px;
       border-radius: 999px;
       background: rgba(255, 255, 255, 0.12);
       overflow: hidden;
-      margin-block: 8px 0;
+      margin-block: 5px 0;
     }
     .bar-track.sm {
-      block-size: 5px;
-      margin-block: 4px 0;
+      block-size: 4px;
+      margin-block: 3px 0;
     }
     .bar-fill {
       block-size: 100%;
@@ -78,52 +78,52 @@
     .grid-3 {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-      padding-block-start: 10px;
+      gap: 6px;
+      padding-block-start: 7px;
       border-block-start: 1px solid rgba(255, 255, 255, 0.1);
     }
     .grid-2 {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
-      gap: 12px;
-      margin-block: 2px;
+      gap: 10px;
+      margin-block: 1px;
     }
-    .k { font-size: 11px; color: #94a3b8; margin-block-end: 2px; }
-    .v { font-size: 15px; font-weight: 700; font-variant-numeric: tabular-nums; }
-    .v-lg { font-size: 20px; font-weight: 800; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+    .k { font-size: 9.5px; color: #94a3b8; margin-block-end: 1px; }
+    .v { font-size: 12.5px; font-weight: 700; font-variant-numeric: tabular-nums; }
+    .v-lg { font-size: 15.5px; font-weight: 800; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
     .chips {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      gap: 6px;
-      padding-block-start: 8px;
+      gap: 5px;
+      padding-block-start: 6px;
       border-block-start: 1px solid rgba(255, 255, 255, 0.1);
     }
     .chip {
       background: rgba(255, 255, 255, 0.06);
-      border-radius: 10px;
-      padding: 6px 8px;
+      border-radius: 8px;
+      padding: 4px 6px;
       min-inline-size: 0;
     }
     .chip-name {
-      font-size: 10px;
+      font-size: 9px;
       color: #cbd5e1;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
     .chip-val {
-      font-size: 13px;
+      font-size: 11px;
       font-weight: 800;
       font-variant-numeric: tabular-nums;
       margin-block-start: 1px;
     }
-    .cat-list { display: grid; gap: 9px; margin-block-start: 2px; }
+    .cat-list { display: grid; gap: 5px; margin-block-start: 1px; }
     .cat-row {
       display: flex;
       justify-content: space-between;
       align-items: baseline;
-      font-size: 13px;
-      gap: 8px;
+      font-size: 11px;
+      gap: 6px;
     }
     .cat-name {
       font-weight: 600;
