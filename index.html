@@ -852,8 +852,9 @@
       <section id="view-widget" class="view">
         <div class="widget-pills" role="group" aria-label="Escolher visão do Widget Android">
           <button type="button" class="w-pill" data-wmode="discreto" aria-pressed="true">1. Termômetro (%) • Zero R$</button>
-          <button type="button" class="w-pill" data-wmode="mensal" aria-pressed="false">2. Fluxo Mensal (com 👁️)</button>
+          <button type="button" class="w-pill" data-wmode="mensal" aria-pressed="false">2. Fluxo Mensal</button>
           <button type="button" class="w-pill" data-wmode="categorias" aria-pressed="false">3. Top Categorias (%)</button>
+          <button type="button" class="w-pill" data-wmode="contas" aria-pressed="false">4. Contas (Casal + Indiv.)</button>
         </div>
 
         <div class="widget-stage">
@@ -1197,6 +1198,34 @@ Entradas:  $if(gv(privado), "R$ ••••", wg("${fullUrl}", json, .kpis.rece
 Gastos:    $if(gv(privado), "R$ ••••", wg("${fullUrl}", json, .kpis.despesas))$
 Investido: $wg("${fullUrl}", json, .kpis.taxa_investimento)$
 Teto Mês:  $wg("${fullUrl}", json, .widget.pct_gasto_teto)$`;
+      } else if (widgetMode === 'contas') {
+        let fC = 0, gC = 0, fCard = 0, gCard = 0;
+        (data.contas || []).forEach(c => {
+          const n = String(c.nome || '').toLowerCase();
+          if (!n || n.includes('caixa dispon')) return;
+          const t = String(c.titular || c.tipo || '').toLowerCase();
+          const v = parseBRL(c.saldo);
+          const isCard = t.includes('cart') || n.includes('cart');
+          if (isCard) { if (n.includes('flávia') || n.includes('flavia')) fCard += v; else if (n.includes('gabriel')) gCard += v; }
+          else { if (n.includes('flávia') || n.includes('flavia')) fC += v; else if (n.includes('gabriel')) gC += v; }
+        });
+        const fmt = (v) => `${v < 0 ? '-' : ''}R$ ${Math.abs(v).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+        const tot = currentIsLive ? mask(fmt(fC + gC)) : '—';
+        const fcTxt = currentIsLive ? mask(fmt(fC)) : '—';
+        const gcTxt = currentIsLive ? mask(fmt(gC)) : '—';
+        const fCardTxt = currentIsLive ? mask(fmt(fCard)) : '—';
+        const gCardTxt = currentIsLive ? mask(fmt(gCard)) : '—';
+        mock.innerHTML = `
+          <div class="aw-head"><span>Contas • ${escapeHtml(data.mes)}</span><span style="color:#34d399;font-weight:700;">Ao vivo</span></div>
+          <div class="aw-k">Consolidado em conta (Casal)</div>
+          <div class="aw-big" style="color:#6ee7b7;margin-block:2px 8px;">${escapeHtml(tot)}</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;padding-block-start:8px;border-block-start:1px solid rgba(255,255,255,0.1);">
+            <div><div class="aw-k">Flávia (Conta)</div><div class="aw-v" style="color:#6ee7b7;">${escapeHtml(fcTxt)}</div><div class="aw-k" style="margin-block-start:3px;">Cartão: <strong style="color:#fca5a5;">${escapeHtml(fCardTxt)}</strong></div></div>
+            <div><div class="aw-k">Gabriel (Contas)</div><div class="aw-v" style="color:#6ee7b7;">${escapeHtml(gcTxt)}</div><div class="aw-k" style="margin-block-start:3px;">Cartões: <strong style="color:#fca5a5;">${escapeHtml(gCardTxt)}</strong></div></div>
+          </div>`;
+        $('widgetSecurityNote').textContent = 'Mostra o caixa consolidado do casal + saldo individual de contas e cartões (Flávia e Gabriel).';
+        $('kwgtTitle').textContent = 'Avançado: Fórmulas KWGT — Visão 4 (Contas)';
+        $('kwgtCode').textContent = `Use o link pronto do AnyWidget acima (?mode=contas) — já soma automaticamente todas as contas e cartões.`;
       } else {
         const cats = (w.top_categorias || []).slice(0, 4);
         mock.innerHTML = `

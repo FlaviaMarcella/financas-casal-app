@@ -187,6 +187,39 @@
         .trim();
     }
 
+    function fmtBRL(n) {
+      const sign = n < 0 ? '-' : '';
+      return `${sign}R$ ${Math.abs(n).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+    }
+
+    function calcSaldosContas(data) {
+      if (data.widget && data.widget.saldos_contas) return data.widget.saldos_contas;
+      let flaviaConta = 0, gabrielConta = 0, flaviaCartao = 0, gabrielCartao = 0;
+      (data.contas || []).forEach(c => {
+        const nome = String(c.nome || '').toLowerCase();
+        if (!nome || nome.includes('caixa dispon')) return;
+        const tipo = String(c.titular || c.tipo || '').toLowerCase();
+        const val = brlNum(c.saldo);
+        const isCartao = tipo.includes('cart') || nome.includes('cart');
+        const isFlavia = nome.includes('flávia') || nome.includes('flavia');
+        const isGabriel = nome.includes('gabriel');
+        if (isCartao) {
+          if (isFlavia) flaviaCartao += val;
+          else if (isGabriel) gabrielCartao += val;
+        } else {
+          if (isFlavia) flaviaConta += val;
+          else if (isGabriel) gabrielConta += val;
+        }
+      });
+      return {
+        total_caixa: fmtBRL(flaviaConta + gabrielConta),
+        flavia_conta: fmtBRL(flaviaConta),
+        gabriel_conta: fmtBRL(gabrielConta),
+        flavia_cartao: fmtBRL(flaviaCartao),
+        gabriel_cartao: fmtBRL(gabrielCartao)
+      };
+    }
+
     function render(data) {
       const orc = data.orcamento || [];
       const w = data.widget || (() => {
@@ -209,7 +242,33 @@
       const badgeCls = pTeto > 100 ? 'neg' : pTeto >= 80 ? 'warn' : '';
       const corTeto = pTeto > 100 ? '#f87171' : pTeto >= 80 ? '#fbbf24' : '#34d399';
 
-      if (mode === 'mensal') {
+      if (mode === 'contas') {
+        const sc = calcSaldosContas(data);
+        const clsTotal = String(sc.total_caixa).startsWith('-') ? 'neg' : 'pos';
+        const clsF = String(sc.flavia_conta).startsWith('-') ? 'neg' : 'pos';
+        const clsG = String(sc.gabriel_conta).startsWith('-') ? 'neg' : 'pos';
+        root.innerHTML = `
+          <div class="head">
+            <span>Contas • ${esc(mes)}</span>
+            <span class="badge">Ao vivo</span>
+          </div>
+          <div>
+            <div class="k">Consolidado em conta (Casal)</div>
+            <div class="big ${clsTotal}" style="font-size:28px;">${esc(sc.total_caixa)}</div>
+          </div>
+          <div class="grid-2" style="padding-block-start:10px;border-block-start:1px solid rgba(255,255,255,0.1);">
+            <div>
+              <div class="k">Flávia (Conta)</div>
+              <div class="v ${clsF}">${esc(sc.flavia_conta)}</div>
+              <div class="k" style="margin-block-start:4px;">Cartão: <strong class="neg">${esc(sc.flavia_cartao)}</strong></div>
+            </div>
+            <div>
+              <div class="k">Gabriel (Contas)</div>
+              <div class="v ${clsG}">${esc(sc.gabriel_conta)}</div>
+              <div class="k" style="margin-block-start:4px;">Cartões: <strong class="neg">${esc(sc.gabriel_cartao)}</strong></div>
+            </div>
+          </div>`;
+      } else if (mode === 'mensal') {
         const sub = `${data.kpis?.investido_sub || ''} ${data.kpis?.sobra_sub || ''}`;
         const mSob = sub.match(/Sobra:\s*(R\$\s*[\d.,-]+)/i);
         root.innerHTML = `
