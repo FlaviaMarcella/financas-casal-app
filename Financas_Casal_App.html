@@ -1,0 +1,1160 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <script>
+    try {
+      document.querySelector('meta[name="color-scheme"]').content =
+        localStorage.getItem('fc-color-scheme') ?? 'light dark';
+    } catch (_) {}
+  </script>
+  <meta name="theme-color" content="#0f172a">
+  <meta name="description" content="Painel financeiro do casal Flávia & Gabriel — Conta Única + Mesada, Open Finance e investimentos.">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="manifest" href="manifest.webmanifest">
+  <title>Finanças do Casal — Flávia &amp; Gabriel</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: light-dark(#f6f7f9, #0b111c);
+      --surface: light-dark(#ffffff, #121b2b);
+      --surface-2: light-dark(#eef1f5, #182336);
+      --border: light-dark(rgba(15, 23, 42, 0.09), rgba(226, 232, 240, 0.1));
+      --text: light-dark(#0f172a, #f1f5f9);
+      --muted: light-dark(#526075, #94a3b8);
+      --accent: light-dark(#0f766e, #2dd4bf);
+      --accent-soft: light-dark(rgba(15, 118, 110, 0.10), rgba(45, 212, 191, 0.14));
+      --positive: light-dark(#059669, #34d399);
+      --positive-soft: light-dark(rgba(5, 150, 105, 0.11), rgba(52, 211, 153, 0.15));
+      --warning: light-dark(#d97706, #fbbf24);
+      --warning-soft: light-dark(rgba(217, 119, 6, 0.12), rgba(251, 191, 36, 0.15));
+      --danger: light-dark(#dc2626, #f87171);
+      --danger-soft: light-dark(rgba(220, 38, 38, 0.11), rgba(248, 113, 113, 0.15));
+      --coffee: light-dark(#92400e, #f59e0b);
+      --coffee-soft: light-dark(rgba(146, 64, 14, 0.10), rgba(245, 158, 11, 0.15));
+      --hero-bg: light-dark(linear-gradient(145deg, #0f172a 0%, #163042 58%, #0f4c4c 100%), linear-gradient(145deg, #111c2d 0%, #132c3d 58%, #0d3d3d 100%));
+      --shadow: light-dark(0 1px 2px rgba(15, 23, 42, 0.04), 0 1px 3px rgba(0, 0, 0, 0.25));
+      --radius: 16px;
+      --radius-sm: 11px;
+      --font: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+
+    :root:has(> head > meta[name="color-scheme"][content="dark"]) {
+      color-scheme: dark;
+    }
+    :root:has(> head > meta[name="color-scheme"][content="light"]) {
+      color-scheme: light;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-block-size: 100dvh;
+      font-family: var(--font);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+      padding-block-end: calc(78px + env(safe-area-inset-bottom, 0px));
+    }
+
+    @media (min-width: 760px) {
+      body { padding-block-end: 40px; }
+    }
+
+    .app-shell {
+      max-inline-size: 980px;
+      margin-inline: auto;
+      padding-inline: 16px;
+      padding-block-start: calc(14px + env(safe-area-inset-top, 0px));
+    }
+
+    /* Header */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-block-end: 18px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      min-inline-size: 0;
+    }
+
+    .brand-mark {
+      inline-size: 38px;
+      block-size: 38px;
+      border-radius: 12px;
+      background: var(--hero-bg);
+      color: #f8fafc;
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+      font-size: 0.95rem;
+      letter-spacing: -0.02em;
+      flex-shrink: 0;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 1.05rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+    }
+
+    .brand-sub {
+      font-size: 0.78rem;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .status-dot {
+      inline-size: 7px;
+      block-size: 7px;
+      border-radius: 999px;
+      background: var(--positive);
+      display: inline-block;
+    }
+    .status-dot.demo { background: var(--warning); }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .icon-btn {
+      inline-size: 38px;
+      block-size: 38px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      transition: background 0.15s ease, transform 0.12s ease;
+    }
+    .icon-btn:hover { background: var(--surface-2); }
+    .icon-btn:active { transform: scale(0.95); }
+    .icon-btn.spinning svg { animation: spin 0.8s linear infinite; }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .month-chip {
+      padding: 7px 12px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Desktop navigation */
+    .desktop-nav {
+      display: none;
+      gap: 6px;
+      margin-block-end: 18px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 5px;
+    }
+
+    @media (min-width: 760px) {
+      .desktop-nav { display: flex; }
+    }
+
+    .nav-tab {
+      flex: 1;
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 0.86rem;
+      font-weight: 600;
+      padding: 9px 14px;
+      border-radius: 9px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+    .nav-tab:hover { color: var(--text); background: var(--surface-2); }
+    .nav-tab[aria-selected="true"] {
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    /* Mobile bottom nav */
+    .bottom-nav {
+      position: fixed;
+      inset-inline: 0;
+      inset-block-end: 0;
+      background: var(--surface);
+      border-block-start: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      padding-block: 6px calc(6px + env(safe-area-inset-bottom, 0px));
+      padding-inline: 6px;
+      z-index: 20;
+    }
+
+    @media (min-width: 760px) {
+      .bottom-nav { display: none; }
+    }
+
+    .bnav-btn {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 6px 4px;
+      border-radius: 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      cursor: pointer;
+    }
+    .bnav-btn[aria-selected="true"] { color: var(--accent); }
+
+    /* Views */
+    .view { display: none; }
+    .view.active { display: block; animation: fadeIn 0.2s ease; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+
+    /* Hero card */
+    .hero-card {
+      background: var(--hero-bg);
+      color: #f8fafc;
+      border-radius: 20px;
+      padding: 22px 20px;
+      margin-block-end: 14px;
+      box-shadow: 0 10px 30px rgba(15, 23, 42, 0.16);
+    }
+
+    .hero-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-block-end: 16px;
+    }
+
+    .hero-label {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: rgba(241, 245, 249, 0.72);
+      font-weight: 600;
+      margin-block-end: 4px;
+    }
+
+    .hero-value {
+      font-size: clamp(1.75rem, 6vw, 2.35rem);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.1;
+    }
+
+    .hero-sub {
+      margin-block-start: 6px;
+      font-size: 0.82rem;
+      color: rgba(241, 245, 249, 0.78);
+    }
+
+    .pending-badge {
+      padding: 6px 11px;
+      border-radius: 999px;
+      background: rgba(251, 191, 36, 0.18);
+      color: #fde68a;
+      font-size: 0.75rem;
+      font-weight: 600;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .pending-badge.zero {
+      background: rgba(52, 211, 153, 0.18);
+      color: #a7f3d0;
+    }
+
+    .hero-metrics {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      padding-block-start: 14px;
+      border-block-start: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .hero-metric-label {
+      font-size: 0.72rem;
+      color: rgba(241, 245, 249, 0.68);
+      margin-block-end: 2px;
+    }
+    .hero-metric-val {
+      font-size: 1rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+    .hero-metric-val.pos { color: #6ee7b7; }
+    .hero-metric-val.neg { color: #fca5a5; }
+    .hero-metric-val.inv { color: #93c5fd; }
+
+    /* Cards & Grids */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+      margin-block-end: 14px;
+    }
+    @media (min-width: 600px) {
+      .grid-2 { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      box-shadow: var(--shadow);
+      min-inline-size: 0;
+    }
+
+    .card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-block-end: 10px;
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 0.82rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+    }
+
+    .pill {
+      font-size: 0.73rem;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      color: var(--muted);
+    }
+    .pill.pos { background: var(--positive-soft); color: var(--positive); }
+    .pill.warn { background: var(--warning-soft); color: var(--warning); }
+    .pill.danger { background: var(--danger-soft); color: var(--danger); }
+    .pill.coffee { background: var(--coffee-soft); color: var(--coffee); }
+
+    .big-num {
+      font-size: 1.45rem;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      font-variant-numeric: tabular-nums;
+      margin-block-end: 6px;
+    }
+
+    .kv-list {
+      display: grid;
+      gap: 6px;
+      margin-block-start: 10px;
+      font-size: 0.84rem;
+    }
+    .kv-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      color: var(--muted);
+    }
+    .kv-row strong {
+      color: var(--text);
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Progress bar */
+    .bar-track {
+      inline-size: 100%;
+      block-size: 8px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      overflow: hidden;
+      margin-block: 8px 4px;
+    }
+    .bar-fill {
+      block-size: 100%;
+      border-radius: 999px;
+      background: var(--accent);
+      transition: inline-size 0.35s ease;
+    }
+    .bar-fill.warn { background: var(--warning); }
+    .bar-fill.danger { background: var(--danger); }
+    .bar-fill.pos { background: var(--positive); }
+
+    /* Budget rows */
+    .budget-list {
+      display: grid;
+      gap: 12px;
+    }
+    .budget-item {
+      padding-block-end: 12px;
+      border-block-end: 1px solid var(--border);
+    }
+    .budget-item:last-child { padding-block-end: 0; border-block-end: 0; }
+    .budget-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+    }
+    .budget-name { font-weight: 600; font-size: 0.92rem; }
+    .budget-nums {
+      font-size: 0.84rem;
+      font-variant-numeric: tabular-nums;
+      color: var(--muted);
+      text-align: end;
+    }
+    .budget-nums strong { color: var(--text); }
+
+    /* Accounts list */
+    .account-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-block: 12px;
+      border-block-end: 1px solid var(--border);
+    }
+    .account-row:last-child { border-block-end: 0; padding-block-end: 0; }
+    .account-name { font-weight: 600; font-size: 0.93rem; }
+    .account-meta { font-size: 0.78rem; color: var(--muted); }
+    .account-bal {
+      text-align: end;
+      font-weight: 700;
+      font-size: 0.95rem;
+      font-variant-numeric: tabular-nums;
+    }
+    .account-bal.neg { color: var(--danger); }
+    .account-bal.pos { color: var(--positive); }
+
+    /* Android Widget Mockup */
+    .widget-stage {
+      background: linear-gradient(135deg, #1e293b 0%, #334155 100%);
+      border-radius: 24px;
+      padding: 22px 18px;
+      margin-block-end: 14px;
+      display: grid;
+      place-items: center;
+    }
+    .android-widget {
+      inline-size: min(100%, 340px);
+      background: rgba(15, 23, 42, 0.92);
+      color: #f8fafc;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 22px;
+      padding: 16px 18px;
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.35);
+    }
+    .aw-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.75rem;
+      color: #94a3b8;
+      margin-block-end: 6px;
+    }
+    .aw-pat {
+      font-size: 1.55rem;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      font-variant-numeric: tabular-nums;
+      margin-block-end: 12px;
+    }
+    .aw-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      padding-block-start: 10px;
+      border-block-start: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    .aw-k { font-size: 0.68rem; color: #94a3b8; }
+    .aw-v { font-size: 0.88rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+
+    .code-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.78rem;
+      overflow-x: auto;
+      white-space: pre-wrap;
+      word-break: break-all;
+      margin-block: 8px 12px;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 10px 15px;
+      border-radius: 11px;
+      border: 1px solid transparent;
+      font-family: inherit;
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity 0.15s ease, background 0.15s ease;
+    }
+    .btn-primary {
+      background: var(--accent);
+      color: #062825;
+    }
+    .btn-secondary {
+      background: var(--surface-2);
+      color: var(--text);
+      border-color: var(--border);
+    }
+    .btn:hover { opacity: 0.9; }
+
+    /* Native Modal Dialog (Modern Web Guidance) */
+    dialog {
+      inline-size: min(92dvw, 440px);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      background: var(--surface);
+      color: var(--text);
+      padding: 20px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+    }
+    dialog:modal {
+      overscroll-behavior: contain;
+    }
+    dialog::backdrop {
+      background: rgba(2, 6, 23, 0.6);
+      backdrop-filter: blur(4px);
+      overflow: hidden;
+      overscroll-behavior: contain;
+    }
+
+    .dialog-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-block-end: 14px;
+    }
+    .dialog-head h1 {
+      margin: 0;
+      font-size: 1.05rem;
+      font-weight: 700;
+    }
+
+    .field {
+      display: grid;
+      gap: 6px;
+      margin-block-end: 14px;
+    }
+    .field label {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+    .field input, .field select {
+      inline-size: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.88rem;
+    }
+
+    .dialog-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-block-start: 16px;
+    }
+
+    .toast {
+      position: fixed;
+      inset-inline: 16px;
+      inset-block-end: 86px;
+      max-inline-size: 380px;
+      margin-inline: auto;
+      background: #0f172a;
+      color: #f8fafc;
+      padding: 11px 16px;
+      border-radius: 12px;
+      font-size: 0.84rem;
+      font-weight: 500;
+      text-align: center;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.3);
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(8px);
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 40;
+    }
+    .toast.show { opacity: 1; transform: none; }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">F&amp;G</div>
+        <div>
+          <h1>Finanças do Casal</h1>
+          <div class="brand-sub">
+            <span id="statusDot" class="status-dot demo"></span>
+            <span id="statusText">Snapshot Dez/2026 • conecte sua URL</span>
+          </div>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <span id="monthChip" class="month-chip">2026-12</span>
+        <button id="refreshBtn" type="button" class="icon-btn" aria-label="Atualizar dados da planilha" title="Atualizar agora">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>
+        </button>
+        <button id="settingsBtn" type="button" class="icon-btn" aria-label="Configurar conexão e tema" title="Configurações">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <nav class="desktop-nav" role="tablist" aria-label="Seções do painel">
+      <button type="button" class="nav-tab" role="tab" data-view="home" aria-selected="true">Visão Geral</button>
+      <button type="button" class="nav-tab" role="tab" data-view="budget" aria-selected="false">Orçamento (%)</button>
+      <button type="button" class="nav-tab" role="tab" data-view="accounts" aria-selected="false">Contas &amp; Cartões</button>
+      <button type="button" class="nav-tab" role="tab" data-view="widget" aria-selected="false">Widget Android</button>
+    </nav>
+
+    <main>
+      <!-- VIEW 1: VISÃO GERAL -->
+      <section id="view-home" class="view active">
+        <div class="hero-card">
+          <div class="hero-top">
+            <div>
+              <div class="hero-label">Patrimônio Líquido Total</div>
+              <div id="kpiPatrimonio" class="hero-value">R$ 124.699,85</div>
+              <div id="kpiPatrimonioSub" class="hero-sub">Carteira: R$ 110.456 • Caixa: R$ 15.854</div>
+            </div>
+            <div id="pendingBadge" class="pending-badge">0 pendentes na Fila IA</div>
+          </div>
+          <div class="hero-metrics">
+            <div>
+              <div class="hero-metric-label">Receita</div>
+              <div id="kpiReceita" class="hero-metric-val pos">R$ 1.700,00</div>
+            </div>
+            <div>
+              <div class="hero-metric-label">Despesas</div>
+              <div id="kpiDespesas" class="hero-metric-val neg">R$ 1.311,71</div>
+            </div>
+            <div>
+              <div class="hero-metric-label">Investido</div>
+              <div id="kpiTaxa" class="hero-metric-val inv">19,4%</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <article class="card">
+            <div class="card-head">
+              <h2 class="card-title">Investido vs. Sobra</h2>
+              <span class="pill pos">Meta 20%</span>
+            </div>
+            <div id="investSub" class="big-num">19,4%</div>
+            <div class="kv-list">
+              <div class="kv-row"><span>Aportado no mês</span><strong id="kpiInvestido">R$ 330,00</strong></div>
+              <div class="kv-row"><span>Sobra livre em caixa</span><strong id="kpiSobra">R$ 58,29</strong></div>
+            </div>
+          </article>
+
+          <article class="card">
+            <div class="card-head">
+              <h2 class="card-title">Reserva de Emergência</h2>
+              <span class="pill">6 meses</span>
+            </div>
+            <div id="resPct" class="big-num">44,6%</div>
+            <div class="bar-track"><div id="resBar" class="bar-fill pos" style="inline-size: 44.6%;"></div></div>
+            <div class="kv-list">
+              <div class="kv-row"><span>Acumulado (Caixinhas + Espécie)</span><strong>R$ 8.214,96</strong></div>
+              <div class="kv-row"><span>Alvo dinâmico</span><strong>R$ 18.408,00</strong></div>
+            </div>
+          </article>
+        </div>
+
+        <div class="grid-2">
+          <article class="card">
+            <div class="card-head">
+              <h2 class="card-title">Mesada • Flávia</h2>
+              <span class="pill">Início Jan/27</span>
+            </div>
+            <div id="mesFlaviaSaldo" class="big-num">R$ 0,00</div>
+            <div class="kv-list">
+              <div class="kv-row"><span>Liberado no mês</span><strong id="mesFlaviaLib">R$ 0,00</strong></div>
+              <div class="kv-row"><span>Gasto individual</span><strong id="mesFlaviaGasto">R$ 168,09</strong></div>
+            </div>
+          </article>
+
+          <article class="card">
+            <div class="card-head">
+              <h2 class="card-title">Mesada • Gabriel</h2>
+              <span class="pill">Início Jan/27</span>
+            </div>
+            <div id="mesGabrielSaldo" class="big-num">R$ 0,00</div>
+            <div class="kv-list">
+              <div class="kv-row"><span>Liberado no mês</span><strong id="mesGabrielLib">R$ 0,00</strong></div>
+              <div class="kv-row"><span>Gasto individual</span><strong id="mesGabrielGasto">R$ 69,95</strong></div>
+            </div>
+          </article>
+        </div>
+
+        <article class="card">
+          <div class="card-head">
+            <h2 class="card-title">Estoque Café 60kg • CEPEA/ESALQ</h2>
+            <span class="pill coffee">60 sacas</span>
+          </div>
+          <div id="cafeValor" class="big-num">R$ 101.409,60</div>
+          <div class="kv-list">
+            <div class="kv-row"><span>Cotação Arábica / Conilon</span><strong>R$ 1.690 / R$ 824</strong></div>
+            <div class="kv-row"><span>Resultado acumulado</span><strong style="color: var(--positive);">+R$ 5.409,60</strong></div>
+          </div>
+        </article>
+      </section>
+
+      <!-- VIEW 2: ORÇAMENTO -->
+      <section id="view-budget" class="view">
+        <article class="card">
+          <div class="card-head">
+            <h2 class="card-title">Orçamento por Categoria (Base R$ 5.900)</h2>
+            <span class="pill">Teto 70%</span>
+          </div>
+          <div id="budgetList" class="budget-list"></div>
+        </article>
+      </section>
+
+      <!-- VIEW 3: CONTAS & CARTÕES -->
+      <section id="view-accounts" class="view">
+        <article class="card">
+          <div class="card-head">
+            <h2 class="card-title">Contas Bancárias &amp; Cartões</h2>
+            <span class="pill pos">Open Finance</span>
+          </div>
+          <div id="accountsList"></div>
+        </article>
+      </section>
+
+      <!-- VIEW 4: WIDGET ANDROID -->
+      <section id="view-widget" class="view">
+        <div class="widget-stage">
+          <div class="android-widget">
+            <div class="aw-head">
+              <span>Finanças • F&amp;G</span>
+              <span id="awMonth">2026-12</span>
+            </div>
+            <div id="awPatrimonio" class="aw-pat">R$ 124.699,85</div>
+            <div class="aw-grid">
+              <div>
+                <div class="aw-k">Receita</div>
+                <div id="awRec" class="aw-v" style="color:#6ee7b7;">R$ 1.700</div>
+              </div>
+              <div>
+                <div class="aw-k">Despesas</div>
+                <div id="awDesp" class="aw-v" style="color:#fca5a5;">R$ 1.312</div>
+              </div>
+              <div>
+                <div class="aw-k">Fila IA</div>
+                <div id="awPend" class="aw-v" style="color:#fde68a;">0 itens</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <article class="card">
+          <div class="card-head">
+            <h2 class="card-title">Fórmulas prontas para KWGT (Android)</h2>
+            <span class="pill">Atualiza a cada 30 min</span>
+          </div>
+          <p style="margin: 0 0 10px; font-size: 0.86rem; color: var(--muted);">
+            Configure sua URL e Token no botão ⚙️ acima para gerar automaticamente as fórmulas do seu widget Android:
+          </p>
+          <div id="kwgtCode" class="code-box"></div>
+          <button id="copyKwgtBtn" type="button" class="btn btn-primary">Copiar fórmulas KWGT</button>
+        </article>
+      </section>
+    </main>
+  </div>
+
+  <!-- Mobile Bottom Navigation -->
+  <nav class="bottom-nav" role="tablist" aria-label="Navegação principal">
+    <button type="button" class="bnav-btn" role="tab" data-view="home" aria-selected="true">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10.5 12 3l9 7.5V21a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg>
+      <span>Resumo</span>
+    </button>
+    <button type="button" class="bnav-btn" role="tab" data-view="budget" aria-selected="false">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21.21 15.89A10 10 0 1 1 8 2.83"/><path d="M22 12A10 10 0 0 0 12 2v10z"/></svg>
+      <span>Orçamento</span>
+    </button>
+    <button type="button" class="bnav-btn" role="tab" data-view="accounts" aria-selected="false">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+      <span>Contas</span>
+    </button>
+    <button type="button" class="bnav-btn" role="tab" data-view="widget" aria-selected="false">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+      <span>Widget</span>
+    </button>
+  </nav>
+
+  <!-- Native Modal Dialog for Settings & Theme -->
+  <dialog id="settingsDialog" closedby="any" aria-labelledby="settingsTitle">
+    <div class="dialog-head">
+      <h1 id="settingsTitle">Conectar Planilha &amp; Aparência</h1>
+      <button type="button" class="icon-btn" id="closeDialogBtn" aria-label="Fechar">✕</button>
+    </div>
+    <form id="settingsForm" method="dialog">
+      <div class="field">
+        <label for="apiUrlInput">URL do Apps Script Web App (/exec)</label>
+        <input id="apiUrlInput" type="url" placeholder="https://script.google.com/macros/s/.../exec" autofocus>
+      </div>
+      <div class="field">
+        <label for="apiTokenInput">Token Secreto (SYNC_SECRET)</label>
+        <input id="apiTokenInput" type="password" placeholder="Cole seu SYNC_SECRET">
+      </div>
+      <div class="field">
+        <label for="themeSelect">Aparência</label>
+        <select id="themeSelect">
+          <option value="system">Seguir sistema (Padrão)</option>
+          <option value="light">Tema Claro</option>
+          <option value="dark">Tema Escuro</option>
+        </select>
+      </div>
+      <p style="margin:0; font-size:0.78rem; color: var(--muted);">
+        Sua URL e token ficam salvos apenas no seu aparelho (localStorage) — nunca são enviados para terceiros.
+      </p>
+      <div class="dialog-actions">
+        <button type="submit" value="cancel" class="btn btn-secondary">Cancelar</button>
+        <button type="submit" value="save" class="btn btn-primary">Salvar &amp; Conectar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    const FALLBACK_DATA = {
+      mes: '2026-12',
+      updated_at: null,
+      kpis: {
+        patrimonio: 'R$ 124.699,85',
+        receita: 'R$ 1.700,00',
+        despesas: 'R$ 1.311,71',
+        taxa_investimento: '19,4%',
+        investido_sub: 'Investido: R$ 330',
+        sobra_sub: 'Sobra: R$ 58'
+      },
+      detalhes: {
+        mesada_flavia: { saldo: 'R$ 0,00', liberado: 'R$ 0,00', gasto: 'R$ 168,09' },
+        mesada_gabriel: { saldo: 'R$ 0,00', liberado: 'R$ 0,00', gasto: 'R$ 69,95' },
+        cafe_60kg: 'R$ 101.409,60',
+        reserva_emergencia: '44,6%'
+      },
+      pendentes_fila_ia: 0,
+      contas: [
+        { nome: 'Nubank - Flávia', titular: 'Conta Corrente', saldo: '-R$ 1.152,09', status: '—' },
+        { nome: 'Nubank - Gabriel', titular: 'Conta Corrente', saldo: 'R$ 17.414,70', status: '—' },
+        { nome: 'Cartão Nubank - Flávia', titular: 'Cartão de Crédito', saldo: '-R$ 871,59', status: 'Disp: R$ 3.828,41' },
+        { nome: 'Cartão Nubank - Gabriel', titular: 'Cartão de Crédito', saldo: '-R$ 1.387,57', status: 'Disp: R$ 4.412,43' },
+        { nome: 'Sicoob - Gabriel', titular: 'Conta Corrente', saldo: '-R$ 409,04', status: '—' },
+        { nome: 'Cartão Sicoob - Gabriel', titular: 'Cartão de Crédito', saldo: 'R$ 649,48', status: 'Disp: R$ 5.649,48' }
+      ],
+      orcamento: [
+        { categoria: 'Moradia', teto: 'R$ 590,00', realizado: 'R$ 349,00', uso_pct: '59,2%' },
+        { categoria: 'Supermercado & Feira', teto: 'R$ 708,00', realizado: 'R$ 32,34', uso_pct: '4,6%' },
+        { categoria: 'Alimentação', teto: 'R$ 472,00', realizado: 'R$ 130,13', uso_pct: '27,6%' },
+        { categoria: 'Dízimo & Igreja', teto: 'R$ 590,00', realizado: 'R$ 20,00', uso_pct: '3,4%' },
+        { categoria: 'Transporte & Combustível', teto: 'R$ 354,00', realizado: 'R$ 0,00', uso_pct: '0,0%' },
+        { categoria: 'Saúde & Farmácia', teto: 'R$ 236,00', realizado: 'R$ 0,00', uso_pct: '0,0%' },
+        { categoria: 'Assinaturas & Serviços', teto: 'R$ 177,00', realizado: 'R$ 127,70', uso_pct: '72,1%' },
+        { categoria: 'Restaurantes & Delivery (Casal)', teto: 'R$ 236,00', realizado: 'R$ 40,00', uso_pct: '16,9%' },
+        { categoria: 'Lazer & Viagens (Casal)', teto: 'R$ 236,00', realizado: 'R$ 365,17', uso_pct: '154,7%' },
+        { categoria: 'Casa & Manutenção', teto: 'R$ 236,00', realizado: 'R$ 230,47', uso_pct: '97,7%' },
+        { categoria: 'Educação', teto: 'R$ 118,00', realizado: 'R$ 16,90', uso_pct: '14,3%' },
+        { categoria: 'Impostos & Seguros', teto: 'R$ 177,00', realizado: 'R$ 0,00', uso_pct: '0,0%' }
+      ]
+    };
+
+    const $ = (id) => document.getElementById(id);
+
+    function showToast(msg) {
+      const t = $('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      clearTimeout(t._timer);
+      t._timer = setTimeout(() => t.classList.remove('show'), 2800);
+    }
+
+    function parsePct(str) {
+      const n = parseFloat(String(str || '0').replace('%', '').replace(',', '.'));
+      return Number.isFinite(n) ? n : 0;
+    }
+
+    function escapeHtml(str) {
+      const div = document.createElement('div');
+      div.textContent = String(str ?? '');
+      return div.innerHTML;
+    }
+
+    function render(data, isLive) {
+      $('monthChip').textContent = data.mes || '—';
+      $('awMonth').textContent = data.mes || '—';
+      $('kpiPatrimonio').textContent = data.kpis?.patrimonio || 'R$ 0,00';
+      $('awPatrimonio').textContent = data.kpis?.patrimonio || 'R$ 0,00';
+      $('kpiReceita').textContent = data.kpis?.receita || 'R$ 0,00';
+      $('awRec').textContent = data.kpis?.receita || 'R$ 0,00';
+      $('kpiDespesas').textContent = data.kpis?.despesas || 'R$ 0,00';
+      $('awDesp').textContent = data.kpis?.despesas || 'R$ 0,00';
+      $('kpiTaxa').textContent = data.kpis?.taxa_investimento || '0%';
+      $('investSub').textContent = data.kpis?.taxa_investimento || '0%';
+
+      const invSub = String(data.kpis?.investido_sub || '');
+      const mInv = invSub.match(/Investido:\s*(R\$\s*[\d.,]+)/i);
+      const mSob = invSub.match(/Sobra:\s*(R\$\s*[\d.,-]+)/i) || String(data.kpis?.sobra_sub || '').match(/Sobra:\s*(R\$\s*[\d.,-]+)/i);
+      if (mInv) $('kpiInvestido').textContent = mInv[1];
+      if (mSob) $('kpiSobra').textContent = mSob[1];
+
+      const pend = Number(data.pendentes_fila_ia) || 0;
+      const badge = $('pendingBadge');
+      badge.textContent = pend === 0 ? 'Fila IA em dia ✓' : `${pend} pendente(s) na Fila IA`;
+      badge.classList.toggle('zero', pend === 0);
+      $('awPend').textContent = `${pend} ${pend === 1 ? 'item' : 'itens'}`;
+
+      const det = data.detalhes || {};
+      $('mesFlaviaSaldo').textContent = det.mesada_flavia?.saldo || 'R$ 0,00';
+      $('mesFlaviaLib').textContent = det.mesada_flavia?.liberado || 'R$ 0,00';
+      $('mesFlaviaGasto').textContent = det.mesada_flavia?.gasto || 'R$ 0,00';
+      $('mesGabrielSaldo').textContent = det.mesada_gabriel?.saldo || 'R$ 0,00';
+      $('mesGabrielLib').textContent = det.mesada_gabriel?.liberado || 'R$ 0,00';
+      $('mesGabrielGasto').textContent = det.mesada_gabriel?.gasto || 'R$ 0,00';
+      $('cafeValor').textContent = det.cafe_60kg || 'R$ 0,00';
+
+      const resPctNum = parsePct(det.reserva_emergencia);
+      $('resPct').textContent = det.reserva_emergencia || '0%';
+      $('resBar').style.inlineSize = `${Math.min(100, Math.max(0, resPctNum))}%`;
+
+      // Status indicator
+      const dot = $('statusDot');
+      const txt = $('statusText');
+      if (isLive) {
+        dot.classList.remove('demo');
+        const hora = data.updated_at ? new Date(data.updated_at).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }) : 'agora';
+        txt.textContent = `Ao vivo • atualizado às ${hora}`;
+      } else {
+        dot.classList.add('demo');
+        txt.textContent = 'Snapshot Dez/2026 • toque em ⚙️ para conectar';
+      }
+
+      // Budget list
+      const bList = $('budgetList');
+      bList.innerHTML = (data.orcamento || []).map(item => {
+        const pct = parsePct(item.uso_pct);
+        const cls = pct > 100 ? 'danger' : pct >= 80 ? 'warn' : 'pos';
+        return `
+          <div class="budget-item">
+            <div class="budget-top">
+              <span class="budget-name">${escapeHtml(item.categoria)}</span>
+              <span class="budget-nums"><strong>${escapeHtml(item.realizado)}</strong> / ${escapeHtml(item.teto)}</span>
+            </div>
+            <div class="bar-track">
+              <div class="bar-fill ${cls}" style="inline-size: ${Math.min(100, Math.max(0, pct))}%;"></div>
+            </div>
+            <div style="display:flex; justify-content:space-between; font-size:0.75rem; color:var(--muted);">
+              <span>${pct > 100 ? 'Acima do teto' : pct >= 80 ? 'Atenção' : 'Dentro do teto'}</span>
+              <strong style="font-variant-numeric:tabular-nums;">${escapeHtml(item.uso_pct)}</strong>
+            </div>
+          </div>`;
+      }).join('');
+
+      // Accounts list
+      const aList = $('accountsList');
+      aList.innerHTML = (data.contas || [])
+        .filter(c => c.nome && !String(c.nome).toUpperCase().includes('CAIXA DISPON'))
+        .map(c => {
+          const isNeg = String(c.saldo || '').trim().startsWith('-');
+          const sub = [c.titular, c.tipo, c.status && c.status !== '—' ? c.status : ''].filter(Boolean).join(' • ');
+          return `
+            <div class="account-row">
+              <div>
+                <div class="account-name">${escapeHtml(c.nome)}</div>
+                <div class="account-meta">${escapeHtml(sub)}</div>
+              </div>
+              <div class="account-bal ${isNeg ? 'neg' : 'pos'}">${escapeHtml(c.saldo)}</div>
+            </div>`;
+        }).join('');
+
+      updateKwgtSnippet();
+    }
+
+    function getSavedConfig() {
+      try {
+        return {
+          url: localStorage.getItem('fc-api-url') || '',
+          token: localStorage.getItem('fc-api-token') || ''
+        };
+      } catch (_) {
+        return { url: '', token: '' };
+      }
+    }
+
+    function updateKwgtSnippet() {
+      const { url, token } = getSavedConfig();
+      const fullUrl = url && token
+        ? `${url}?token=${encodeURIComponent(token)}`
+        : 'SUA_URL_APPS_SCRIPT?token=SEU_SYNC_SECRET';
+      $('kwgtCode').textContent =
+`Patrimônio: $wg("${fullUrl}", json, .kpis.patrimonio)$
+Receita:    $wg("${fullUrl}", json, .kpis.receita)$
+Despesas:   $wg("${fullUrl}", json, .kpis.despesas)$
+Investido:  $wg("${fullUrl}", json, .kpis.taxa_investimento)$
+Fila IA:    $wg("${fullUrl}", json, .pendentes_fila_ia)$ pendentes`;
+    }
+
+    async function fetchLiveData(silent) {
+      const { url, token } = getSavedConfig();
+      if (!url || !token) {
+        render(FALLBACK_DATA, false);
+        if (!silent) showToast('Configure a URL e o Token em ⚙️ para atualizar ao vivo.');
+        return;
+      }
+
+      $('refreshBtn').classList.add('spinning');
+      try {
+        const endpoint = `${url}${url.includes('?') ? '&' : '?'}token=${encodeURIComponent(token)}`;
+        const resp = await fetch(endpoint, { method: 'GET' });
+        if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+        const json = await resp.json();
+        if (!json.ok) throw new Error(json.error || 'Token inválido');
+        try { localStorage.setItem('fc-last-data', JSON.stringify(json)); } catch (_) {}
+        render(json, true);
+        if (!silent) showToast('Dados atualizados da planilha!');
+      } catch (err) {
+        if (!silent) showToast(`Erro ao conectar: ${err.message}`);
+      } finally {
+        $('refreshBtn').classList.remove('spinning');
+      }
+    }
+
+    // Tabs switching
+    document.querySelectorAll('[data-view]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const target = btn.dataset.view;
+        document.querySelectorAll('[data-view]').forEach(b =>
+          b.setAttribute('aria-selected', String(b.dataset.view === target))
+        );
+        document.querySelectorAll('.view').forEach(v =>
+          v.classList.toggle('active', v.id === `view-${target}`)
+        );
+      });
+    });
+
+    // Native <dialog> settings + light-dismiss fallback (Modern Web Guidance)
+    const dialog = $('settingsDialog');
+    if (!('closedBy' in HTMLDialogElement.prototype)) {
+      const outside = (e) => {
+        const r = dialog.getBoundingClientRect();
+        return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+      };
+      let pressedOutside = false;
+      dialog.addEventListener('pointerdown', (e) => { pressedOutside = outside(e); });
+      dialog.addEventListener('pointerup', (e) => { if (pressedOutside && outside(e)) dialog.close(); });
+    }
+
+    $('settingsBtn').addEventListener('click', () => {
+      const { url, token } = getSavedConfig();
+      $('apiUrlInput').value = url;
+      $('apiTokenInput').value = token;
+      const storedTheme = localStorage.getItem('fc-color-scheme');
+      $('themeSelect').value = storedTheme || 'system';
+      dialog.showModal();
+    });
+
+    $('closeDialogBtn').addEventListener('click', () => dialog.close());
+
+    dialog.addEventListener('close', () => {
+      const val = dialog.returnValue;
+      dialog.returnValue = '';
+      if (val !== 'save') return;
+
+      const url = $('apiUrlInput').value.trim();
+      const token = $('apiTokenInput').value.trim();
+      const theme = $('themeSelect').value;
+
+      try {
+        localStorage.setItem('fc-api-url', url);
+        localStorage.setItem('fc-api-token', token);
+        if (theme === 'system') {
+          localStorage.removeItem('fc-color-scheme');
+          document.querySelector('meta[name="color-scheme"]').content = 'light dark';
+        } else {
+          localStorage.setItem('fc-color-scheme', theme);
+          document.querySelector('meta[name="color-scheme"]').content = theme;
+        }
+      } catch (_) {}
+
+      updateKwgtSnippet();
+      if (url && token) fetchLiveData(false);
+      else showToast('Preferências salvas!');
+    });
+
+    $('refreshBtn').addEventListener('click', () => fetchLiveData(false));
+
+    $('copyKwgtBtn').addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText($('kwgtCode').textContent);
+        showToast('Fórmulas KWGT copiadas!');
+      } catch (_) {
+        showToast('Selecione e copie o texto acima.');
+      }
+    });
+
+    // Initial load: show cached live data if available, then refresh silently
+    try {
+      const cached = JSON.parse(localStorage.getItem('fc-last-data') || 'null');
+      render(cached || FALLBACK_DATA, Boolean(cached));
+    } catch (_) {
+      render(FALLBACK_DATA, false);
+    }
+    fetchLiveData(true);
+  </script>
+</body>
+</html>
