@@ -7,23 +7,31 @@
   <title>Widget — Finanças F&amp;G</title>
   <style>
     *, *::before, *::after { box-sizing: border-box; }
-    html, body {
+    html {
       margin: 0;
       padding: 0;
       inline-size: 100%;
-      min-block-size: 100%;
+      min-block-size: 100dvh;
       background: linear-gradient(155deg, #0b1322 0%, #102436 58%, #0c3538 100%);
       color: #f8fafc;
       font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
       -webkit-font-smoothing: antialiased;
     }
-    /* Proporção compacta para caber 100% sem corte em widgets 4x2 no Android */
+    body {
+      margin: 0;
+      padding: 0;
+      inline-size: 100%;
+      background: transparent;
+    }
+    /* Zona segura centralizada (evita qualquer corte nas bordas do AnyWidget) */
     .card {
       display: flex;
       flex-direction: column;
       gap: 7px;
       inline-size: 100%;
-      padding: 10px 14px 12px;
+      max-inline-size: 310px;
+      margin-inline: auto;
+      padding: 18px 18px 14px;
     }
     .head {
       display: flex;
