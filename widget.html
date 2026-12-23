@@ -7,76 +7,74 @@
   <title>Widget — Finanças F&amp;G</title>
   <style>
     *, *::before, *::after { box-sizing: border-box; }
-    html {
+    html, body {
       margin: 0;
       padding: 0;
       inline-size: 100%;
       min-block-size: 100dvh;
-      background: linear-gradient(155deg, #0b1322 0%, #102436 58%, #0c3538 100%);
+      background: #0e1624;
       color: #f8fafc;
       font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
       -webkit-font-smoothing: antialiased;
     }
-    body {
-      margin: 0;
-      padding: 0;
-      inline-size: 100%;
-      background: transparent;
-    }
-    /* Zona segura centralizada (evita qualquer corte nas bordas do AnyWidget) */
+    /* Proporção 3x2 (quase quadrada) com zona segura lateral e canto sup. direito livre p/ botão ↻ */
     .card {
       display: flex;
       flex-direction: column;
-      gap: 7px;
+      justify-content: space-between;
+      gap: 10px;
       inline-size: 100%;
-      max-inline-size: 310px;
+      max-inline-size: 280px;
+      min-block-size: 196px;
       margin-inline: auto;
-      padding: 18px 18px 14px;
+      padding: 16px 16px 16px;
+      background: radial-gradient(circle at 15% 10%, rgba(45, 212, 191, 0.14), transparent 62%), #0e1624;
     }
     .head {
       display: flex;
-      justify-content: space-between;
       align-items: center;
-      font-size: 10.5px;
+      gap: 7px;
+      font-size: 12px;
       font-weight: 600;
       color: #94a3b8;
-      gap: 6px;
+      padding-inline-end: 42px; /* espaço reservado para o botão ↻ do AnyWidget */
     }
     .badge {
       padding: 2px 7px;
       border-radius: 999px;
-      font-size: 9.5px;
+      font-size: 10px;
       font-weight: 700;
-      background: rgba(52, 211, 153, 0.14);
+      background: rgba(52, 211, 153, 0.16);
       color: #34d399;
       white-space: nowrap;
     }
     .badge.warn { background: rgba(251, 191, 36, 0.16); color: #fbbf24; }
     .badge.neg { background: rgba(248, 113, 113, 0.16); color: #f87171; }
+
     .big {
-      font-size: 22px;
+      font-size: 28px;
       font-weight: 800;
-      letter-spacing: -0.025em;
+      letter-spacing: -0.03em;
       font-variant-numeric: tabular-nums;
       margin: 0;
-      line-height: 1.1;
+      line-height: 1.05;
     }
     .big small {
-      font-size: 10.5px;
+      font-size: 11px;
       font-weight: 500;
       color: #94a3b8;
     }
     .bar-track {
       inline-size: 100%;
-      block-size: 5px;
+      block-size: 8px;
       border-radius: 999px;
-      background: rgba(255, 255, 255, 0.12);
+      background: rgba(255, 255, 255, 0.14);
       overflow: hidden;
-      margin-block: 5px 0;
+      margin-block-start: 8px;
     }
     .bar-track.sm {
-      block-size: 4px;
-      margin-block: 3px 0;
+      block-size: 5px;
+      margin-block-start: 4px;
     }
     .bar-fill {
       block-size: 100%;
@@ -87,51 +85,49 @@
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 6px;
-      padding-block-start: 7px;
+      padding-block-start: 8px;
       border-block-start: 1px solid rgba(255, 255, 255, 0.1);
     }
     .grid-2 {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
       gap: 10px;
-      margin-block: 1px;
     }
-    .k { font-size: 9.5px; color: #94a3b8; margin-block-end: 1px; }
-    .v { font-size: 12.5px; font-weight: 700; font-variant-numeric: tabular-nums; }
-    .v-lg { font-size: 15.5px; font-weight: 800; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+    .k { font-size: 10px; color: #94a3b8; margin-block-end: 2px; }
+    .v { font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; }
+    .v-lg { font-size: 17px; font-weight: 800; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+
     .chips {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      gap: 5px;
-      padding-block-start: 6px;
-      border-block-start: 1px solid rgba(255, 255, 255, 0.1);
+      gap: 6px;
     }
     .chip {
       background: rgba(255, 255, 255, 0.06);
-      border-radius: 8px;
-      padding: 4px 6px;
+      border-radius: 10px;
+      padding: 6px 7px;
       min-inline-size: 0;
     }
     .chip-name {
-      font-size: 9px;
+      font-size: 9.5px;
       color: #cbd5e1;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
     .chip-val {
-      font-size: 11px;
+      font-size: 12px;
       font-weight: 800;
       font-variant-numeric: tabular-nums;
-      margin-block-start: 1px;
+      margin-block-start: 2px;
     }
-    .cat-list { display: grid; gap: 5px; margin-block-start: 1px; }
+    .cat-list { display: grid; gap: 8px; }
     .cat-row {
       display: flex;
       justify-content: space-between;
       align-items: baseline;
-      font-size: 11px;
-      gap: 6px;
+      font-size: 12px;
+      gap: 8px;
     }
     .cat-name {
       font-weight: 600;
@@ -147,13 +143,13 @@
       font-size: 12px;
       color: #fca5a5;
       text-align: center;
-      padding: 20px 8px;
+      margin: auto;
     }
   </style>
 </head>
 <body>
   <div id="root" class="card">
-    <div class="head"><span>Finanças • F&amp;G</span><span>Carregando...</span></div>
+    <div class="head"><span>Finanças • F&amp;G</span></div>
   </div>
   <script>
     const params = new URLSearchParams(location.search);
@@ -190,7 +186,7 @@
         const p = teto > 0 ? (desp / teto) * 100 : 0;
         return {
           pct_gasto_teto: `${p.toFixed(1).replace('.', ',')}%`,
-          status_mes: p > 100 ? 'Acima do teto' : p >= 80 ? 'Atenção' : 'No verde',
+          status_mes: p > 100 ? 'Acima' : p >= 80 ? 'Atenção' : 'No verde',
           top_categorias: orc
             .map(o => ({ nome: o.categoria, uso_pct: o.uso_pct, u: pctNum(o.uso_pct) }))
             .sort((a, b) => b.u - a.u)
@@ -209,17 +205,17 @@
         const mSob = sub.match(/Sobra:\s*(R\$\s*[\d.,-]+)/i);
         root.innerHTML = `
           <div class="head">
-            <span>Fluxo do Casal • ${esc(mes)}</span>
-            <span class="badge ${badgeCls}">${esc(w.pct_gasto_teto)} do teto</span>
+            <span>Fluxo • ${esc(mes)}</span>
+            <span class="badge ${badgeCls}">${esc(w.pct_gasto_teto)}</span>
           </div>
           <div class="grid-2">
             <div><div class="k">Entradas</div><div class="v-lg pos">${esc(data.kpis?.receita || 'R$ 0')}</div></div>
             <div><div class="k">Gastos</div><div class="v-lg neg">${esc(data.kpis?.despesas || 'R$ 0')}</div></div>
           </div>
-          <div class="bar-track" style="margin-block:0;"><div class="bar-fill" style="inline-size:${Math.min(100, Math.max(0, pTeto))}%;background:${corTeto};"></div></div>
+          <div class="bar-track" style="margin:0;"><div class="bar-fill" style="inline-size:${Math.min(100, Math.max(0, pTeto))}%;background:${corTeto};"></div></div>
           <div class="grid-3">
             <div><div class="k">Investido</div><div class="v inv">${esc(data.kpis?.taxa_investimento || '0%')}</div></div>
-            <div><div class="k">Sobra livre</div><div class="v">${esc(mSob ? mSob[1] : 'R$ 0')}</div></div>
+            <div><div class="k">Sobra</div><div class="v">${esc(mSob ? mSob[1] : 'R$ 0')}</div></div>
             <div><div class="k">Revisar</div><div class="v ${pend > 0 ? 'warn' : 'pos'}">${pend}</div></div>
           </div>`;
       } else if (mode === 'categorias') {
@@ -227,7 +223,6 @@
         root.innerHTML = `
           <div class="head">
             <span>Top Categorias • ${esc(mes)}</span>
-            <span class="badge ${badgeCls}">% do teto</span>
           </div>
           <div class="cat-list">
             ${cats.map(c => {
@@ -236,7 +231,7 @@
               const cCor = cp > 100 ? '#f87171' : cp >= 80 ? '#fbbf24' : '#34d399';
               return `
                 <div>
-                  <div class="cat-row"><span class="cat-name">${esc(c.nome)}</span><strong class="${cls}" style="font-variant-numeric:tabular-nums;">${esc(c.uso_pct)}</strong></div>
+                  <div class="cat-row"><span class="cat-name">${esc(shortCat(c.nome))}</span><strong class="${cls}" style="font-variant-numeric:tabular-nums;">${esc(c.uso_pct)}</strong></div>
                   <div class="bar-track sm"><div class="bar-fill" style="inline-size:${Math.min(100, Math.max(0, cp))}%;background:${cCor};"></div></div>
                 </div>`;
             }).join('')}
@@ -249,7 +244,7 @@
             <span class="badge ${badgeCls}">● ${esc(w.status_mes)}</span>
           </div>
           <div>
-            <div class="big">${esc(w.pct_gasto_teto)} <small>do teto mensal</small></div>
+            <div class="big">${esc(w.pct_gasto_teto)} <small>do teto</small></div>
             <div class="bar-track"><div class="bar-fill" style="inline-size:${Math.min(100, Math.max(0, pTeto))}%;background:${corTeto};"></div></div>
           </div>
           <div class="grid-3">
@@ -270,7 +265,7 @@
 
     async function load() {
       if (!api || !token) {
-        root.innerHTML = '<div class="err">Falta passar ?api=...&token=... na URL do widget.</div>';
+        root.innerHTML = '<div class="err">Configure URL e Token no app para gerar o link do widget.</div>';
         return;
       }
       try {
