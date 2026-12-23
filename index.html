@@ -863,17 +863,26 @@
           </span>
         </div>
 
-        <article class="card">
+        <article class="card" style="margin-block-end: 12px;">
           <div class="card-head">
-            <h2 id="kwgtTitle" class="card-title">Fórmulas KWGT — Visão 1 (Termômetro Discreto)</h2>
-            <span class="pill pos">Seguro</span>
+            <h2 class="card-title">Jeito Fácil no Android (Sem KWGT!)</h2>
+            <span class="pill pos">Recomendado</span>
           </div>
           <p style="margin: 0 0 10px; font-size: 0.85rem; color: var(--muted);">
-            Configure sua URL e Token em ⚙️ para preencher automaticamente a URL nas fórmulas abaixo:
+            Instale grátis <strong>AnyWidget</strong> (ou <strong>WebsiteWidget</strong>) na Play Store, adicione um widget 4×2 na tela inicial e cole este <strong>1 único link</strong> — o design já vai pronto e atualiza sozinho:
           </p>
-          <div id="kwgtCode" class="code-box"></div>
-          <button id="copyKwgtBtn" type="button" class="btn btn-primary">Copiar fórmulas KWGT</button>
+          <div id="webWidgetUrl" class="code-box"></div>
+          <button id="copyWidgetUrlBtn" type="button" class="btn btn-primary">Copiar link do Widget</button>
         </article>
+
+        <details class="patrimonio-box">
+          <summary>
+            <span id="kwgtTitle">Avançado: Fórmulas KWGT (Opcional)</span>
+            <span class="pill">Abrir</span>
+          </summary>
+          <div id="kwgtCode" class="code-box"></div>
+          <button id="copyKwgtBtn" type="button" class="btn btn-secondary">Copiar fórmulas KWGT</button>
+        </details>
       </section>
     </main>
   </div>
@@ -1148,6 +1157,10 @@
       const fullUrl = url && token
         ? `${url}?token=${encodeURIComponent(token)}`
         : 'SUA_URL_APPS_SCRIPT?token=SEU_SYNC_SECRET';
+      const basePages = 'https://flaviamarcella.github.io/financas-casal-app/widget.html';
+      $('webWidgetUrl').textContent = url && token
+        ? `${basePages}?mode=${widgetMode}&api=${encodeURIComponent(url)}&token=${encodeURIComponent(token)}`
+        : `${basePages}?mode=${widgetMode}&api=SUA_URL_APPS_SCRIPT&token=SEU_SYNC_SECRET`;
       const pend = Number(data.pendentes_fila_ia) || 0;
       const mock = $('androidWidgetMock');
 
@@ -1319,6 +1332,15 @@ Cat 4: $wg("${fullUrl}", json, .widget.top_categorias[3].nome)$ — $wg("${fullU
     });
 
     $('refreshBtn').addEventListener('click', () => fetchLiveData(false));
+
+    $('copyWidgetUrlBtn').addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText($('webWidgetUrl').textContent);
+        showToast('Link do Widget copiado! Cole no AnyWidget ou WebsiteWidget.');
+      } catch (_) {
+        showToast('Selecione e copie o link acima.');
+      }
+    });
 
     $('copyKwgtBtn').addEventListener('click', async () => {
       try {
