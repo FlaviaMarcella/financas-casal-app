@@ -270,7 +270,7 @@
           </div>`;
       } else if (mode === 'mensal') {
         const sub = `${data.kpis?.investido_sub || ''} ${data.kpis?.sobra_sub || ''}`;
-        const mSob = sub.match(/Sobra:\s*(R\$\s*[\d.,-]+)/i);
+        const mSob = sub.match(/Sobra:\s*(-?\s*R\$\s*[\d.,-]+)/i);
         root.innerHTML = `
           <div class="head">
             <span>Fluxo • ${esc(mes)}</span>

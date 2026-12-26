@@ -1037,7 +1037,7 @@
 
       const invSub = `${data.kpis?.investido_sub || ''} ${data.kpis?.sobra_sub || ''}`;
       const mInv = invSub.match(/Investido:\s*(R\$\s*[\d.,]+)/i);
-      const mSob = invSub.match(/Sobra:\s*(R\$\s*[\d.,-]+)/i);
+        const mSob = invSub.match(/Sobra:\s*(-?\s*R\$\s*[\d.,-]+)/i);
       $('kpiInvestido').textContent = mask(mInv ? mInv[1] : 'R$ 0');
       $('kpiSobra').textContent = mask(mSob ? mSob[1] : 'R$ 0');
 
@@ -1178,7 +1178,7 @@ Reserva:     $wg("${fullUrl}", json, .detalhes.reserva_emergencia)$
 A Revisar:   $wg("${fullUrl}", json, .pendentes_fila_ia)$`;
       } else if (widgetMode === 'mensal') {
         const invSub = `${data.kpis?.investido_sub || ''} ${data.kpis?.sobra_sub || ''}`;
-        const mSob = invSub.match(/Sobra:\s*(R\$\s*[\d.,-]+)/i);
+          const mSob = invSub.match(/Sobra:\s*(-?\s*R\$\s*[\d.,-]+)/i);
         mock.innerHTML = `
           <div class="aw-head"><span>Fluxo do Casal • ${escapeHtml(data.mes)}</span><span>👁️ toque p/ ocultar</span></div>
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-block:6px 4px;">
