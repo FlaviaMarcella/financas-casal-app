@@ -2792,7 +2792,12 @@
 
         const sel = $('cardMesSelect');
         const meses = res.meses_fatura && res.meses_fatura.length ? res.meses_fatura : [res.mes];
-        sel.innerHTML = meses.map(m => `<option value="${esc(m)}" ${m === res.mes ? 'selected' : ''}>Fatura ${esc(m)}</option>`).join('');
+        const fatLabel = m => {
+          const [y, mo] = m.split('-');
+          const venc = res.dia_vencimento ? `vence ${String(res.dia_vencimento).padStart(2, '0')}/${mo}/${y}` : `${mo}/${y}`;
+          return `Fatura ${venc}${m === res.fatura_aberta ? ' • aberta' : ''}`;
+        };
+        sel.innerHTML = meses.map(m => `<option value="${esc(m)}" ${m === res.mes ? 'selected' : ''}>${esc(fatLabel(m))}</option>`).join('');
 
         $('cardHeroBox').innerHTML = `
           <div class="cc-hero-top">
@@ -2819,7 +2824,7 @@
         $('cardUpcomingBox').hidden = prox.length === 0;
         $('cardUpcomingPills').innerHTML = prox.map(p => `
           <button type="button" class="cc-pill ${p.mes === res.mes ? 'active' : ''}" data-card-jump="${esc(p.mes)}">
-            ${esc(p.mes)}: ${fmtBRL(p.total)} (${p.qtd})
+            ${esc(p.mes.split('-').reverse().join('/'))}: ${fmtBRL(p.total)} (${p.qtd})
           </button>
         `).join('');
         $('cardUpcomingPills').querySelectorAll('[data-card-jump]').forEach(b => {
