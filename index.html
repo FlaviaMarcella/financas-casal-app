@@ -819,11 +819,113 @@
       backdrop-filter: blur(14px);
       border-block-start: 1px solid var(--border);
       display: grid;
-      grid-template-columns: repeat(5, 1fr);
+      grid-template-columns: repeat(6, 1fr);
       padding-block: 6px calc(6px + env(safe-area-inset-bottom, 0px));
-      padding-inline: 4px;
+      padding-inline: 2px;
       z-index: 20;
     }
+
+    /* ================= CONSOLIDADO & CREDIT CARD DETAIL ================= */
+    .donut-layout {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 18px;
+      align-items: start;
+    }
+    @container (min-width: 640px) {
+      .donut-layout { grid-template-columns: 220px 1fr; align-items: center; }
+    }
+    .donut-wrap {
+      display: grid;
+      place-items: center;
+      position: relative;
+    }
+    .donut-center {
+      position: absolute;
+      text-align: center;
+      pointer-events: none;
+    }
+    .donut-center-k { font-size: 0.68rem; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; }
+    .donut-center-v { font-size: 1rem; font-weight: 800; font-variant-numeric: tabular-nums; margin-block-start: 2px; }
+
+    .cat-rank-row {
+      display: grid;
+      grid-template-columns: 12px 1fr auto;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 10px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: background 0.14s ease;
+      border-block-end: 1px solid var(--border);
+    }
+    .cat-rank-row:last-child { border-block-end: none; }
+    .cat-rank-row:hover { background: var(--surface-2); }
+    .cat-swatch { inline-size: 10px; block-size: 10px; border-radius: 3px; }
+
+    .annual-table {
+      inline-size: 100%;
+      border-collapse: collapse;
+      font-size: 0.82rem;
+      font-variant-numeric: tabular-nums;
+    }
+    .annual-table th, .annual-table td {
+      padding: 9px 10px;
+      border-block-end: 1px solid var(--border);
+      text-align: end;
+      white-space: nowrap;
+    }
+    .annual-table th:first-child, .annual-table td:first-child { text-align: start; font-weight: 700; }
+    .annual-table thead th { font-size: 0.72rem; text-transform: uppercase; color: var(--muted); background: var(--surface-2); }
+    .annual-table tbody tr { cursor: pointer; }
+    .annual-table tbody tr:hover { background: var(--surface-hover); }
+    .annual-table tfoot td { font-weight: 800; background: var(--surface-2); border-block-start: 2px solid var(--border-strong); }
+
+    .credit-card-item {
+      cursor: pointer;
+      padding: 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      margin-block-end: 10px;
+      transition: background 0.14s ease, border-color 0.14s ease, transform 0.12s ease;
+    }
+    .credit-card-item:last-child { margin-block-end: 0; }
+    .credit-card-item:hover { background: var(--surface-hover); border-color: var(--accent); transform: translateY(-1px); }
+
+    .cc-hero {
+      background: var(--hero-bg);
+      color: #f8fafc;
+      border-radius: 18px;
+      padding: 20px;
+      box-shadow: var(--shadow-md);
+      margin-block-end: 14px;
+    }
+    .cc-hero-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-block-end: 16px;
+    }
+    .cc-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-block-start: 10px;
+    }
+    .cc-pill {
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font: inherit;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .cc-pill.active { background: var(--accent-soft); color: var(--accent); border-color: var(--accent); }
 
     .nav-btn {
       appearance: none;
@@ -1006,6 +1108,9 @@
         <button type="button" class="side-btn active" data-tab="resumo">
           <span class="side-left"><span>📊</span> Visão Geral</span>
         </button>
+        <button type="button" class="side-btn" data-tab="consolidado">
+          <span class="side-left"><span>📈</span> Consolidado &amp; Anual</span>
+        </button>
         <button type="button" class="side-btn" data-tab="lancamentos">
           <span class="side-left"><span>🧾</span> Lançamentos</span>
           <span class="side-badge" id="sideReviewBadge" hidden>0</span>
@@ -1159,6 +1264,60 @@
           </div>
         </section>
 
+        <!-- ==================== TAB 1B: CONSOLIDADO & ANUAL ==================== -->
+        <section class="panel" id="panel-consolidado" aria-label="Consolidado e Visão Anual">
+          <div class="filters-bar" style="justify-content:space-between;">
+            <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+              <select id="consPeriodSelect" class="month-select" aria-label="Selecionar período consolidado">
+                <option value="all">Todo o histórico</option>
+                <option value="2026" selected>Ano 2026</option>
+                <option value="2027">Ano 2027</option>
+              </select>
+              <button type="button" class="chip-toggle" id="consHideProjects">🏡 Ocultar Casamento &amp; Reforma</button>
+            </div>
+            <div class="card-sub" id="consPeriodMeta">Carregando histórico consolidado…</div>
+          </div>
+
+          <div class="summary-strip" id="consKpiStrip"></div>
+
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h2 class="card-title">Raio-X por Categoria (Clique para ver os lançamentos)</h2>
+                <div class="card-sub">Distribuição acumulada de todas as despesas no período selecionado</div>
+              </div>
+            </div>
+            <div class="donut-layout" id="consDonutArea">
+              <div class="card-sub">Carregando categorias…</div>
+            </div>
+          </div>
+
+          <div class="card section-gap">
+            <div class="card-head">
+              <div>
+                <h2 class="card-title">Movimentação Anual (Mês a Mês)</h2>
+                <div class="card-sub">Clique em qualquer mês para abrir o detalhe mensal completo</div>
+              </div>
+            </div>
+            <div tabindex="0" role="region" aria-label="Tabela anual de movimentações" style="overflow-x:auto;">
+              <table class="annual-table">
+                <thead>
+                  <tr>
+                    <th scope="col">Mês</th>
+                    <th scope="col">Entradas</th>
+                    <th scope="col">Desp. Fixas</th>
+                    <th scope="col">Desp. Variáveis</th>
+                    <th scope="col">Investido</th>
+                    <th scope="col">Sobra Caixa</th>
+                  </tr>
+                </thead>
+                <tbody id="consAnnualBody"></tbody>
+                <tfoot id="consAnnualFoot"></tfoot>
+              </table>
+            </div>
+          </div>
+        </section>
+
         <!-- ==================== TAB 2: LANÇAMENTOS ==================== -->
         <section class="panel" id="panel-lancamentos" aria-label="Extrato de Lançamentos">
           <div class="card">
@@ -1264,26 +1423,63 @@
 
         <!-- ==================== TAB 4: CONTAS & CARTÕES ==================== -->
         <section class="panel" id="panel-contas" aria-label="Contas e Cartões">
-          <div class="summary-strip" id="contasSummaryStrip"></div>
-          <div class="grid-2">
-            <div class="card">
-              <div class="card-head">
+          <div id="contasOverview">
+            <div class="summary-strip" id="contasSummaryStrip"></div>
+            <div class="grid-2">
+              <div class="card">
+                <div class="card-head">
+                  <div>
+                    <h2 class="card-title">Contas Correntes</h2>
+                    <div class="card-sub">Saldos sincronizados via Open Finance</div>
+                  </div>
+                </div>
+                <div id="contasBankList"></div>
+              </div>
+
+              <div class="card">
+                <div class="card-head">
+                  <div>
+                    <h2 class="card-title">Cartões de Crédito</h2>
+                    <div class="card-sub">Clique em um cartão para abrir a fatura e suas compras</div>
+                  </div>
+                </div>
+                <div id="contasCardList"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- DETALHE INDIVIDUAL DO CARTÃO (ESTILO APP DO BANCO) -->
+          <div id="cardDetailView" hidden>
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-block-end:12px;flex-wrap:wrap;">
+              <button type="button" class="btn" id="btnBackToContas">← Voltar para Contas &amp; Cartões</button>
+              <div style="display:flex;align-items:center;gap:6px;">
+                <button type="button" class="icon-btn" id="btnCardPrevMes" aria-label="Fatura anterior">◀</button>
+                <select id="cardMesSelect" class="month-select" aria-label="Selecionar mês da fatura"></select>
+                <button type="button" class="icon-btn" id="btnCardNextMes" aria-label="Próxima fatura">▶</button>
+              </div>
+            </div>
+
+            <div class="cc-hero" id="cardHeroBox"></div>
+
+            <div class="card" id="cardUpcomingBox" hidden style="margin-block-end:14px;">
+              <div class="card-head" style="margin-block-end:6px;">
                 <div>
-                  <h2 class="card-title">Contas Correntes</h2>
-                  <div class="card-sub">Saldos sincronizados via Open Finance</div>
+                  <h2 class="card-title">Próximas Faturas (Parcelas Comprometidas)</h2>
+                  <div class="card-sub">Clique em um mês futuro para conferir as parcelas</div>
                 </div>
               </div>
-              <div id="contasBankList"></div>
+              <div class="cc-pills" id="cardUpcomingPills"></div>
             </div>
 
             <div class="card">
               <div class="card-head">
                 <div>
-                  <h2 class="card-title">Cartões de Crédito</h2>
-                  <div class="card-sub">Fatura / Comprometido e Limite Disponível</div>
+                  <h2 class="card-title">Movimentações da Fatura (<span id="cardTxCount">0</span>)</h2>
+                  <div class="card-sub">Subtotal desta fatura: <strong id="cardFaturaTotal">R$ 0,00</strong></div>
                 </div>
+                <input type="search" id="cardTxSearch" class="search-input" style="max-inline-size:240px;" placeholder="Filtrar compras neste cartão…">
               </div>
-              <div id="contasCardList"></div>
+              <div id="cardTxList"></div>
             </div>
           </div>
         </section>
@@ -1344,6 +1540,7 @@
   <!-- MOBILE BOTTOM NAV -->
   <nav class="bottom-nav" aria-label="Navegação mobile">
     <button type="button" class="nav-btn active" data-tab="resumo"><span class="ico">📊</span>Resumo</button>
+    <button type="button" class="nav-btn" data-tab="consolidado"><span class="ico">📈</span>Anual</button>
     <button type="button" class="nav-btn" data-tab="lancamentos"><span class="ico">🧾</span>Extrato</button>
     <button type="button" class="nav-btn" data-tab="orcamento"><span class="ico">🎯</span>Orç.</button>
     <button type="button" class="nav-btn" data-tab="contas"><span class="ico">🏦</span>Contas</button>
@@ -1501,6 +1698,21 @@
     </div>
   </dialog>
 
+  <!-- DIALOG: LANÇAMENTOS DE UMA CATEGORIA (DRILL-DOWN DO CONSOLIDADO) -->
+  <dialog id="dlgCatDetail" closedby="any" aria-labelledby="dlgCatDetailTitle" style="inline-size: min(620px, calc(100vw - 24px));">
+    <div class="dialog-head">
+      <div>
+        <h2 id="dlgCatDetailTitle">Categoria</h2>
+        <div class="card-sub" id="dlgCatDetailSub">Carregando lançamentos…</div>
+      </div>
+      <button type="button" class="icon-btn" id="btnCloseCatDetail" aria-label="Fechar">✕</button>
+    </div>
+    <div id="dlgCatDetailList" style="max-block-size:55dvh;overflow-y:auto;"></div>
+    <div class="dialog-actions">
+      <button type="button" class="btn primary" id="btnOkCatDetail">Fechar</button>
+    </div>
+  </dialog>
+
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script>
@@ -1514,12 +1726,15 @@
       let activeTab = 'resumo';
       let currentData = null;
       let onlyReview = false;
+      let consHideProjects = false;
+      let activeCardData = null;
 
       const TAB_META = {
         resumo: ['Visão Geral', 'Resumo mensal, evolução anual e saldos em tempo real'],
+        consolidado: ['Consolidado & Anual', 'Histórico acumulado por categoria e movimentação mês a mês'],
         lancamentos: ['Lançamentos', 'Extrato completo editável direto no Google Sheets'],
         orcamento: ['Orçamento & Mesadas', 'Controle percentual de gastos e mesadas individuais'],
-        contas: ['Contas & Cartões', 'Saldos bancários e limites de cartão via Open Finance'],
+        contas: ['Contas & Cartões', 'Saldos bancários e faturas detalhadas de cada cartão'],
         patrimonio: ['Patrimônio & Metas', 'Investimentos, estoque de café, metas e parcelamentos'],
         widgets: ['Widgets Android', 'URLs prontas para a pilha de widgets no AnyWidget']
       };
@@ -1686,12 +1901,14 @@
         badge.hidden = pend === 0;
 
         renderResumo(data);
+        renderConsolidado(data);
         renderAnnualChart(data);
         renderLancamentos(data);
         renderOrcamento(data);
         renderContas(data);
         renderPatrimonio(data);
         renderWidgetsTab(data);
+        if (activeCardData) renderCardDetail(activeCardData);
       }
 
       function renderResumo(data) {
@@ -1916,14 +2133,24 @@
           const lim = Number(c.limite_num) || 0;
           const used = Math.abs(Number(c.saldo_num) || 0);
           const pct = lim > 0 ? Math.min(100, Math.round((used / lim) * 100)) : 0;
-          return `<div class="budget-item">
+          return `<div class="credit-card-item" data-open-card="${esc(c.nome)}" role="button" tabindex="0">
             <div class="budget-top">
-              <div><div class="row-title">${esc(c.nome)}</div><div class="row-meta">Disp.: ${mask(c.limite_disponivel)} de ${mask(c.limite)}</div></div>
-              <div class="row-val val-neg">${mask(c.saldo)}</div>
+              <div>
+                <div class="row-title">${esc(c.nome)}</div>
+                <div class="row-meta">Disp.: ${mask(c.limite_disponivel)} de ${mask(c.limite)}${c.vencimento ? ` • Vence dia ${esc(c.vencimento)}` : ''}</div>
+              </div>
+              <div style="text-align:end;">
+                <div class="row-val val-neg">${mask(c.saldo)}</div>
+                <div class="row-meta" style="color:var(--accent);font-weight:600;">Ver fatura →</div>
+              </div>
             </div>
             <div class="bar-track"><div class="bar-fill ${pct > 80 ? 'bad' : pct > 50 ? 'warn' : 'ok'}" style="inline-size:${pct}%"></div></div>
           </div>`;
         }).join('') || '<div class="card-sub">Nenhum cartão encontrado.</div>';
+
+        $('contasCardList').querySelectorAll('[data-open-card]').forEach(el => {
+          el.addEventListener('click', () => openCardDetail(el.dataset.openCard));
+        });
       }
 
       function renderPatrimonio(data) {
@@ -2297,6 +2524,249 @@
         $('dlgInfo').showModal();
       });
 
+      // ================= CONSOLIDADO & ANUAL =================
+      const DONUT_COLORS = ['#0f766e', '#0ea5e9', '#10b981', '#f59e0b', '#ef4444', '#6366f1', '#ec4899', '#14b8a6', '#f97316', '#84cc16', '#64748b'];
+
+      function renderConsolidado(data) {
+        const consAll = data.consolidado;
+        const period = $('consPeriodSelect').value || '2026';
+        const bucket = consAll ? (consAll[period] || consAll['all']) : null;
+
+        if (!bucket) {
+          $('consPeriodMeta').textContent = 'Atualize o Apps Script para a versão mais recente para carregar o consolidado.';
+          $('consKpiStrip').innerHTML = '';
+          $('consDonutArea').innerHTML = '<div class="card-sub">Sem dados consolidados ainda.</div>';
+          return;
+        }
+
+        const PROJECT_CATS = new Set(['Casamento', 'Reforma, Móveis & Eletros']);
+        const catsRaw = bucket.por_categoria || [];
+        const cats = consHideProjects ? catsRaw.filter(c => !PROJECT_CATS.has(c.categoria)) : catsRaw;
+        const totalCats = cats.reduce((s, c) => s + (Number(c.total) || 0), 0);
+        const totalProjects = catsRaw.filter(c => PROJECT_CATS.has(c.categoria)).reduce((s, c) => s + (Number(c.total) || 0), 0);
+
+        const saidasExib = consHideProjects ? Math.max(0, bucket.saidas_liquidas - totalProjects) : bucket.saidas_liquidas;
+        const nMeses = Math.max(1, Number(bucket.qtd_meses) || 1);
+        const mediaSaida = saidasExib / nMeses;
+        const mediaEntrada = bucket.entradas / nMeses;
+
+        $('consPeriodMeta').textContent = `${period === 'all' ? 'Todo o histórico' : 'Ano ' + period} • ${nMeses} mês(es) com registros`;
+
+        $('consKpiStrip').innerHTML = `
+          <div class="stat-tile"><div class="stat-tile-k">Total que Entrou</div><div class="stat-tile-v val-pos">${fmtBRL(bucket.entradas)}</div><div class="stat-tile-s">Média: ${fmtBRL(mediaEntrada)}/mês</div></div>
+          <div class="stat-tile"><div class="stat-tile-k">Total que Saiu ${consHideProjects ? '(sem projetos)' : '(líquido)'}</div><div class="stat-tile-v val-neg">${fmtBRL(saidasExib)}</div><div class="stat-tile-s">Média: ${fmtBRL(mediaSaida)}/mês</div></div>
+          <div class="stat-tile"><div class="stat-tile-k">Total Investido</div><div class="stat-tile-v" style="color:var(--accent);">${fmtBRL(bucket.investido)}</div><div class="stat-tile-s">Aportes novos no período</div></div>
+          <div class="stat-tile"><div class="stat-tile-k">Casamento + Reforma</div><div class="stat-tile-v">${fmtBRL(totalProjects)}</div><div class="stat-tile-s">${consHideProjects ? 'Oculto no gráfico abaixo' : 'Incluído no gráfico abaixo'}</div></div>
+        `;
+
+        // Donut SVG + Ranking
+        const r = 74, cx = 95, cy = 95, circ = 2 * Math.PI * r;
+        let offset = 0;
+        const topSegs = cats.slice(0, 8);
+        const othersTotal = cats.slice(8).reduce((s, c) => s + c.total, 0);
+        const segList = othersTotal > 0 ? [...topSegs, { categoria: 'Demais categorias', total: othersTotal }] : topSegs;
+
+        const circles = segList.map((seg, idx) => {
+          const frac = totalCats > 0 ? seg.total / totalCats : 0;
+          const dash = frac * circ;
+          const color = DONUT_COLORS[idx % DONUT_COLORS.length];
+          const el = `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${color}" stroke-width="24" stroke-dasharray="${dash.toFixed(2)} ${(circ - dash).toFixed(2)}" stroke-dashoffset="${(-offset).toFixed(2)}" transform="rotate(-90 ${cx} ${cy})"><title>${esc(seg.categoria)}: ${fmtBRL(seg.total)}</title></circle>`;
+          offset += dash;
+          return el;
+        }).join('');
+
+        const rankingHtml = cats.map((c, idx) => {
+          const pct = totalCats > 0 ? ((c.total / totalCats) * 100).toFixed(1).replace('.', ',') : '0,0';
+          const color = DONUT_COLORS[idx % DONUT_COLORS.length];
+          return `<div class="cat-rank-row" data-cat-drill="${esc(c.categoria)}" role="button" tabindex="0">
+            <span class="cat-swatch" style="background:${color}"></span>
+            <div class="row-main">
+              <div class="row-title">${esc(c.categoria)}</div>
+              <div class="row-meta">${c.count} lançamento(s) • ${pct}%</div>
+            </div>
+            <div class="row-val">${fmtBRL(c.total)}</div>
+          </div>`;
+        }).join('') || '<div class="card-sub">Nenhuma despesa encontrada neste período.</div>';
+
+        $('consDonutArea').innerHTML = `
+          <div class="donut-wrap">
+            <svg width="190" height="190" viewBox="0 0 190 190" aria-label="Gráfico de rosca por categoria">
+              <circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="var(--surface-2)" stroke-width="24"/>
+              ${circles}
+            </svg>
+            <div class="donut-center">
+              <div class="donut-center-k">Total bruto</div>
+              <div class="donut-center-v">${fmtBRL(totalCats)}</div>
+            </div>
+          </div>
+          <div style="max-block-size:340px;overflow-y:auto;">${rankingHtml}</div>
+        `;
+
+        $('consDonutArea').querySelectorAll('[data-cat-drill]').forEach(el => {
+          el.addEventListener('click', () => openCategoryDetail(el.dataset.catDrill, period));
+        });
+
+        // Tabela Anual Mês a Mês
+        const rowsEv = (data.evolucao_anual || []).filter(ev => period === 'all' ? true : ev.mes.startsWith(period + '-'));
+        let sRec = 0, sFix = 0, sVar = 0, sInv = 0, sSob = 0;
+        $('consAnnualBody').innerHTML = rowsEv.map(ev => {
+          sRec += ev.receita; sFix += ev.fixas; sVar += ev.variaveis; sInv += ev.investido; sSob += ev.sobra;
+          return `<tr data-annual-mes="${esc(ev.mes)}">
+            <td>${esc(ev.mes)}</td>
+            <td class="val-pos">${fmtBRL(ev.receita)}</td>
+            <td>${fmtBRL(ev.fixas)}</td>
+            <td>${fmtBRL(ev.variaveis)}</td>
+            <td style="color:var(--accent);">${fmtBRL(ev.investido)}</td>
+            <td class="${ev.sobra < 0 ? 'val-neg' : 'val-pos'}">${fmtBRL(ev.sobra)}</td>
+          </tr>`;
+        }).join('') || '<tr><td colspan="6" class="card-sub">Sem movimentações no período.</td></tr>';
+
+        const cnt = Math.max(1, rowsEv.length);
+        $('consAnnualFoot').innerHTML = rowsEv.length ? `
+          <tr>
+            <td>TOTAL (${rowsEv.length}m)</td>
+            <td class="val-pos">${fmtBRL(sRec)}</td>
+            <td>${fmtBRL(sFix)}</td>
+            <td>${fmtBRL(sVar)}</td>
+            <td style="color:var(--accent);">${fmtBRL(sInv)}</td>
+            <td class="${sSob < 0 ? 'val-neg' : 'val-pos'}">${fmtBRL(sSob)}</td>
+          </tr>
+          <tr>
+            <td>MÉDIA / MÊS</td>
+            <td>${fmtBRL(sRec / cnt)}</td>
+            <td>${fmtBRL(sFix / cnt)}</td>
+            <td>${fmtBRL(sVar / cnt)}</td>
+            <td>${fmtBRL(sInv / cnt)}</td>
+            <td>${fmtBRL(sSob / cnt)}</td>
+          </tr>
+        ` : '';
+
+        $('consAnnualBody').querySelectorAll('[data-annual-mes]').forEach(tr => {
+          tr.addEventListener('click', () => {
+            switchTab('resumo');
+            fetchData(tr.dataset.annualMes);
+          });
+        });
+      }
+
+      async function openCategoryDetail(cat, ano) {
+        const { url, token } = getCreds();
+        if (!url || !token) return;
+        $('dlgCatDetailTitle').textContent = cat;
+        $('dlgCatDetailSub').textContent = 'Carregando lançamentos…';
+        $('dlgCatDetailList').innerHTML = '';
+        $('dlgCatDetail').showModal();
+        try {
+          const sep = url.includes('?') ? '&' : '?';
+          const resp = await fetch(`${url}${sep}token=${encodeURIComponent(token)}&view=category&categoria=${encodeURIComponent(cat)}&ano=${encodeURIComponent(ano)}`, { cache: 'no-store' });
+          const res = await resp.json();
+          if (!res.ok) throw new Error(res.error || 'Erro ao buscar categoria');
+          $('dlgCatDetailSub').textContent = `${res.itens.length} lançamento(s) • Total: ${fmtBRL(res.total)} (${ano === 'all' ? 'todo o histórico' : ano})`;
+          $('dlgCatDetailList').innerHTML = res.itens.map(t => `
+            <div class="list-row">
+              <div class="row-main">
+                <div class="row-title">${esc(t.descricao)}</div>
+                <div class="row-meta">${esc(t.data)} • ${esc(t.conta)} • ${esc(t.escopo)}${t.parcelas && t.parcelas !== '1/1' ? ` • ${esc(t.parcelas)}` : ''}</div>
+              </div>
+              <div class="row-val">${mask(t.valor)}</div>
+            </div>
+          `).join('') || '<div class="card-sub">Nenhum lançamento encontrado.</div>';
+        } catch (err) {
+          $('dlgCatDetailSub').textContent = `Erro: ${err.message}`;
+        }
+      }
+
+      // ================= DETALHE DE CARTÃO DE CRÉDITO =================
+      async function openCardDetail(contaNome, mes = '') {
+        const { url, token } = getCreds();
+        if (!url || !token) return;
+        $('contasOverview').hidden = true;
+        $('cardDetailView').hidden = false;
+        $('cardTxList').innerHTML = '<div class="card-sub">Carregando fatura do cartão…</div>';
+        try {
+          const sep = url.includes('?') ? '&' : '?';
+          const qMes = mes ? `&mes=${encodeURIComponent(mes)}` : '';
+          const resp = await fetch(`${url}${sep}token=${encodeURIComponent(token)}&view=card&conta=${encodeURIComponent(contaNome)}${qMes}`, { cache: 'no-store' });
+          const res = await resp.json();
+          if (!res.ok) throw new Error(res.error || 'Erro ao carregar fatura');
+          activeCardData = res;
+          renderCardDetail(res);
+        } catch (err) {
+          $('cardTxList').innerHTML = `<div class="card-sub">Erro: ${esc(err.message)} (atualize o Apps Script para a última versão)</div>`;
+        }
+      }
+
+      function renderCardDetail(res) {
+        const c = res.conta || {};
+        const lim = Number(c.limite_num) || 0;
+        const used = Math.abs(Number(c.saldo_num) || 0);
+        const pct = lim > 0 ? Math.min(100, Math.round((used / lim) * 100)) : 0;
+
+        const sel = $('cardMesSelect');
+        const meses = res.meses_fatura && res.meses_fatura.length ? res.meses_fatura : [res.mes];
+        sel.innerHTML = meses.map(m => `<option value="${esc(m)}" ${m === res.mes ? 'selected' : ''}>Fatura ${esc(m)}</option>`).join('');
+
+        $('cardHeroBox').innerHTML = `
+          <div class="cc-hero-top">
+            <div>
+              <div class="hero-kicker">${esc(c.banco || 'CARTÃO DE CRÉDITO')} • ${esc(c.titular || '')}</div>
+              <h2 style="margin:4px 0 0;font-size:1.25rem;font-weight:800;">${esc(c.nome)}</h2>
+              <div style="font-size:0.78rem;color:rgba(241,245,249,0.72);margin-block-start:4px;">
+                ${c.fechamento ? `Fecha dia ${esc(c.fechamento)}` : ''}${c.vencimento ? ` • Vence dia ${esc(c.vencimento)}` : ''}
+              </div>
+            </div>
+            <div style="text-align:end;">
+              <div style="font-size:0.72rem;color:rgba(241,245,249,0.72);">Saldo atual no cartão</div>
+              <div style="font-size:1.4rem;font-weight:800;font-variant-numeric:tabular-nums;">${mask(c.saldo)}</div>
+            </div>
+          </div>
+          <div class="hero-bar-labels">
+            <span>Limite disponível: <strong>${mask(c.limite_disponivel)}</strong> de ${mask(c.limite)}</span>
+            <strong>${pct}% usado</strong>
+          </div>
+          <div class="bar-track" style="background:rgba(255,255,255,0.16);"><div class="bar-fill ${pct > 80 ? 'bad' : pct > 50 ? 'warn' : 'ok'}" style="inline-size:${pct}%"></div></div>
+        `;
+
+        const prox = res.proximas_faturas || [];
+        $('cardUpcomingBox').hidden = prox.length === 0;
+        $('cardUpcomingPills').innerHTML = prox.map(p => `
+          <button type="button" class="cc-pill ${p.mes === res.mes ? 'active' : ''}" data-card-jump="${esc(p.mes)}">
+            ${esc(p.mes)}: ${fmtBRL(p.total)} (${p.qtd})
+          </button>
+        `).join('');
+        $('cardUpcomingPills').querySelectorAll('[data-card-jump]').forEach(b => {
+          b.addEventListener('click', () => openCardDetail(c.nome, b.dataset.cardJump));
+        });
+
+        $('cardFaturaTotal').textContent = fmtBRL(res.total_fatura);
+        renderCardTxList(res);
+      }
+
+      function renderCardTxList(res) {
+        const q = ($('cardTxSearch').value || '').trim().toLowerCase();
+        const itens = (res.itens || []).filter(t => !q || `${t.descricao} ${t.categoria} ${t.data}`.toLowerCase().includes(q));
+        $('cardTxCount').textContent = itens.length;
+        $('cardTxList').innerHTML = itens.map(t => `
+          <div class="list-row">
+            <div class="row-main">
+              <div class="row-title">${esc(t.descricao)} ${t.parcelas && t.parcelas !== '1/1' ? `<span class="badge neutral" style="margin-inline-start:4px;">${esc(t.parcelas)}</span>` : ''}</div>
+              <div class="row-meta">${esc(t.data)} • ${esc(t.categoria)} • ${esc(t.escopo)}</div>
+            </div>
+            <div style="display:flex;align-items:center;gap:10px;">
+              <div class="row-val val-neg">${mask(t.valor)}</div>
+              <button type="button" class="btn-mini" data-card-edit="${esc(t.id)}">Editar</button>
+            </div>
+          </div>
+        `).join('') || '<div class="card-sub">Nenhuma compra registrada nesta fatura.</div>';
+
+        $('cardTxList').querySelectorAll('[data-card-edit]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const tx = (res.itens || []).find(x => x.id === btn.dataset.cardEdit);
+            if (tx) openTxDialog(tx);
+          });
+        });
+      }
+
       // Event bindings
       [$('btnNewTxSide'), $('btnNewTxTop'), $('fabAddTx')].forEach(b => b.addEventListener('click', () => openTxDialog(null)));
       [$('btnOpenConfigSide'), $('btnOpenConfigTop'), $('btnSetupBanner')].forEach(b => b.addEventListener('click', openConfig));
@@ -2306,8 +2776,38 @@
       [$('btnCloseInv'), $('btnCancelInv')].forEach(b => b.addEventListener('click', () => $('dlgInv').close()));
       [$('btnCloseBudget'), $('btnCancelBudget')].forEach(b => b.addEventListener('click', () => $('dlgBudget').close()));
       [$('btnCloseInfo'), $('btnOkInfo')].forEach(b => b.addEventListener('click', () => $('dlgInfo').close()));
+      [$('btnCloseCatDetail'), $('btnOkCatDetail')].forEach(b => b.addEventListener('click', () => $('dlgCatDetail').close()));
       $('btnRefresh').addEventListener('click', () => fetchData($('monthSelect').value));
       $('monthSelect').addEventListener('change', e => fetchData(e.target.value));
+
+      // Consolidado & Cartão controles
+      $('consPeriodSelect').addEventListener('change', () => currentData && renderConsolidado(currentData));
+      $('consHideProjects').addEventListener('click', () => {
+        consHideProjects = !consHideProjects;
+        $('consHideProjects').classList.toggle('active', consHideProjects);
+        if (currentData) renderConsolidado(currentData);
+      });
+      $('btnBackToContas').addEventListener('click', () => {
+        activeCardData = null;
+        $('cardDetailView').hidden = true;
+        $('contasOverview').hidden = false;
+      });
+      $('cardMesSelect').addEventListener('change', e => {
+        if (activeCardData?.conta?.nome) openCardDetail(activeCardData.conta.nome, e.target.value);
+      });
+      $('btnCardPrevMes').addEventListener('click', () => {
+        if (!activeCardData) return;
+        const m = activeCardData.meses_fatura || [];
+        const i = m.indexOf(activeCardData.mes);
+        if (i > 0) openCardDetail(activeCardData.conta.nome, m[i - 1]);
+      });
+      $('btnCardNextMes').addEventListener('click', () => {
+        if (!activeCardData) return;
+        const m = activeCardData.meses_fatura || [];
+        const i = m.indexOf(activeCardData.mes);
+        if (i >= 0 && i < m.length - 1) openCardDetail(activeCardData.conta.nome, m[i + 1]);
+      });
+      $('cardTxSearch').addEventListener('input', () => activeCardData && renderCardTxList(activeCardData));
 
       // Extrato filters
       ['txSearch', 'txFilterConta', 'txFilterTipo'].forEach(id => {
