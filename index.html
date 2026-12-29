@@ -444,8 +444,42 @@
     }
     .hero-metric-label {
       font-size: 0.72rem;
-      color: rgba(241, 245, 249, 0.7);
+      color: rgba(241, 245, 249, 0.74);
       margin-block-end: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .info-btn {
+      appearance: none;
+      border: 1px solid currentColor;
+      background: transparent;
+      color: inherit;
+      opacity: 0.68;
+      inline-size: 17px;
+      block-size: 17px;
+      border-radius: 50%;
+      font-size: 0.66rem;
+      font-weight: 700;
+      line-height: 1;
+      display: inline-grid;
+      place-items: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      padding: 0;
+      transition: opacity 0.14s ease, transform 0.14s ease;
+    }
+    .info-btn:hover { opacity: 1; transform: scale(1.08); }
+    .info-formula {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 11px 13px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text);
+      margin-block: 12px 4px;
     }
     .hero-metric-val {
       font-size: 1.24rem;
@@ -1052,22 +1086,22 @@
 
             <div class="hero-grid">
               <div class="hero-metric">
-                <div class="hero-metric-label">Entradas (Receita)</div>
+                <div class="hero-metric-label"><span>Entradas (Receita)</span><button type="button" class="info-btn" data-info="receita" aria-label="Como Entradas é calculado">i</button></div>
                 <div class="hero-metric-val" id="kpiReceita">—</div>
                 <div class="hero-metric-sub" id="kpiReceitaSub">Renda base do casal</div>
               </div>
               <div class="hero-metric">
-                <div class="hero-metric-label">Despesas líquidas</div>
+                <div class="hero-metric-label"><span>Despesas líquidas</span><button type="button" class="info-btn" data-info="despesas" aria-label="Como Despesas líquidas é calculado">i</button></div>
                 <div class="hero-metric-val" id="kpiDespesas">—</div>
                 <div class="hero-metric-sub" id="kpiDespesasSub">Fixas + Var. − Reemb.</div>
               </div>
               <div class="hero-metric">
-                <div class="hero-metric-label">Investido no mês</div>
+                <div class="hero-metric-label"><span>Investido no mês</span><button type="button" class="info-btn" data-info="investido" aria-label="Como Investido no mês é calculado">i</button></div>
                 <div class="hero-metric-val" id="kpiInvestido">—</div>
                 <div class="hero-metric-sub" id="kpiTaxaInv">Taxa: —</div>
               </div>
               <div class="hero-metric">
-                <div class="hero-metric-label">Sobra livre</div>
+                <div class="hero-metric-label"><span>Sobra de caixa</span><button type="button" class="info-btn" data-info="sobra" aria-label="Como Sobra de caixa é calculada">i</button></div>
                 <div class="hero-metric-val" id="kpiSobra">—</div>
                 <div class="hero-metric-sub" id="kpiPatrimonioMini">Patrimônio: —</div>
               </div>
@@ -1451,6 +1485,20 @@
         <button type="submit" class="btn primary" id="btnSaveBudget">Salvar orçamento na planilha</button>
       </div>
     </form>
+  </dialog>
+
+  <!-- DIALOG: POPUP EXPLICATIVO DE CÁLCULO -->
+  <dialog id="dlgInfo" closedby="any" aria-labelledby="dlgInfoTitle" style="inline-size: min(440px, calc(100vw - 24px));">
+    <div class="dialog-head">
+      <h2 id="dlgInfoTitle">Como é calculado</h2>
+      <button type="button" class="icon-btn" id="btnCloseInfo" aria-label="Fechar">✕</button>
+    </div>
+    <p id="dlgInfoDesc" style="margin:0;font-size:0.86rem;color:var(--text);line-height:1.55;"></p>
+    <div id="dlgInfoFormula" class="info-formula"></div>
+    <p id="dlgInfoNote" style="margin:8px 0 0;font-size:0.78rem;color:var(--muted);line-height:1.45;"></p>
+    <div class="dialog-actions">
+      <button type="button" class="btn primary" id="btnOkInfo">Entendi</button>
+    </div>
   </dialog>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -1849,8 +1897,8 @@
         const totLim = cards.reduce((s, c) => s + (Number(c.limite_disponivel_num) || 0), 0);
 
         $('contasSummaryStrip').innerHTML = `
-          <div class="stat-tile"><div class="stat-tile-k">Caixa Disponível</div><div class="stat-tile-v val-pos">${fmtBRL(totCaixa)}</div><div class="stat-tile-s">${banks.length} contas correntes</div></div>
-          <div class="stat-tile"><div class="stat-tile-k">Faturas / Comprometido</div><div class="stat-tile-v val-neg">${fmtBRL(totFat)}</div><div class="stat-tile-s">${cards.length} cartões ativos</div></div>
+          <div class="stat-tile"><div class="stat-tile-k" style="display:flex;justify-content:space-between;align-items:center;"><span>Caixa Disponível</span><button type="button" class="info-btn" data-info="caixa" aria-label="Como Caixa Disponível é calculado">i</button></div><div class="stat-tile-v val-pos">${fmtBRL(totCaixa)}</div><div class="stat-tile-s">${banks.length} contas correntes</div></div>
+          <div class="stat-tile"><div class="stat-tile-k" style="display:flex;justify-content:space-between;align-items:center;"><span>Faturas / Comprometido</span><button type="button" class="info-btn" data-info="faturas" aria-label="Como Faturas é calculado">i</button></div><div class="stat-tile-v val-neg">${fmtBRL(totFat)}</div><div class="stat-tile-s">${cards.length} cartões ativos</div></div>
           <div class="stat-tile"><div class="stat-tile-k">Limite Total Disponível</div><div class="stat-tile-v">${fmtBRL(totLim)}</div><div class="stat-tile-s">Soma dos cartões</div></div>
         `;
 
@@ -1885,9 +1933,9 @@
         const totCart = invs.reduce((s, i) => s + (Number(i.valor_atual_num) || 0), 0);
 
         $('patrimonioSummaryStrip').innerHTML = `
-          <div class="stat-tile"><div class="stat-tile-k">Patrimônio Líquido</div><div class="stat-tile-v">${mask(data.kpis?.patrimonio)}</div><div class="stat-tile-s">Carteira + Caixa − Cartões</div></div>
+          <div class="stat-tile"><div class="stat-tile-k" style="display:flex;justify-content:space-between;align-items:center;"><span>Patrimônio Líquido</span><button type="button" class="info-btn" data-info="patrimonio" aria-label="Como Patrimônio Líquido é calculado">i</button></div><div class="stat-tile-v">${mask(data.kpis?.patrimonio)}</div><div class="stat-tile-s">Carteira + Caixa − Cartões</div></div>
           <div class="stat-tile"><div class="stat-tile-k">Carteira Total</div><div class="stat-tile-v val-pos">${fmtBRL(totCart)}</div><div class="stat-tile-s">${invs.length} ativos monitorados</div></div>
-          <div class="stat-tile"><div class="stat-tile-k">Reserva de Emergência</div><div class="stat-tile-v">${esc(data.detalhes?.reserva_emergencia || '—')}</div><div class="stat-tile-s">${mask(data.detalhes?.reserva_acumulado)} / ${mask(data.detalhes?.reserva_alvo)}</div></div>
+          <div class="stat-tile"><div class="stat-tile-k" style="display:flex;justify-content:space-between;align-items:center;"><span>Reserva de Emergência</span><button type="button" class="info-btn" data-info="reserva" aria-label="Como Reserva de Emergência é calculada">i</button></div><div class="stat-tile-v">${esc(data.detalhes?.reserva_emergencia || '—')}</div><div class="stat-tile-s">${mask(data.detalhes?.reserva_acumulado)} / ${mask(data.detalhes?.reserva_alvo)}</div></div>
         `;
 
         $('investimentosList').innerHTML = invs.map(i => `
@@ -2184,6 +2232,70 @@
         }
       });
 
+      // Popups explicativos (ⓘ)
+      const INFO_DOCS = {
+        receita: {
+          title: 'Entradas (Receita do Mês)',
+          desc: 'Soma todos os salários oficiais do casal (José Salles, FADEMA, Ministério da Saúde, Edukaris) e receitas extras confirmadas no mês selecionado.',
+          formula: 'Receita = Salários oficiais + Rendas extras do mês',
+          note: 'Transferências entre contas próprias, resgates de investimentos e reembolsos NÃO entram como receita.'
+        },
+        despesas: {
+          title: 'Despesas Líquidas (Orçamento)',
+          desc: 'Mede tudo o que vocês compraram neste mês (Pix, Débito e Cartão de Crédito), descontando os reembolsos recebidos — serve para controlar o teto mensal por categoria.',
+          formula: 'Despesas líquidas = Fixas + Variáveis − Reembolsos',
+          note: 'Compras parceladas no cartão entram mês a mês na competência de cada parcela.'
+        },
+        investido: {
+          title: 'Investido no Mês',
+          desc: 'Soma apenas novos aportes feitos no mês em Caixinhas/RDB ou Ações. A taxa de investimento divide esse valor pela Receita do mês.',
+          formula: 'Taxa de Investimento = Investido no mês ÷ Receita do mês',
+          note: 'Realocações de patrimônio antigo (ex.: venda de café ou troca de banco da reserva) são marcadas como Transferência Interna para não distorcer a taxa mensal.'
+        },
+        sobra: {
+          title: 'Sobra de Caixa Real do Mês',
+          desc: 'Mostra o dinheiro limpo gerado ou consumido EXCLUSIVAMENTE neste mês (Regime de Caixa Real), depois de pagar todas as contas e faturas de cartão.',
+          formula: 'Sobra de caixa = Entradas + Reembolsos − Gastos no Pix/Débito − Faturas pagas − Investido',
+          note: 'Se vier negativo, significa que neste mês vocês pagaram mais do que entrou (ex.: fatura pesada do mês anterior) e usaram parte do saldo que já estava em conta.'
+        },
+        caixa: {
+          title: 'Caixa Disponível Hoje',
+          desc: 'Soma em tempo real do dinheiro disponível hoje em todas as contas correntes ativas (Nubank e Sicoob de ambos), puxado direto do Open Finance.',
+          formula: 'Caixa Disponível = Saldo Nubank Flávia + Sicoob Flávia + Nubank Gabriel + Sicoob Gabriel',
+          note: 'Este valor já inclui o saldo acumulado que veio dos meses anteriores.'
+        },
+        faturas: {
+          title: 'Faturas / Comprometido (Cartões)',
+          desc: 'Soma do saldo em aberto dos cartões de crédito informado pelo Open Finance.',
+          formula: 'Limite Disponível = Limite Total − Saldo Comprometido',
+          note: 'Atenção: o Nubank informa o valor da fatura aberta do mês; já o Sicoob informa o valor total comprometido no cartão (fatura atual + parcelas futuras).'
+        },
+        patrimonio: {
+          title: 'Patrimônio Líquido Total',
+          desc: 'Foto completa de tudo o que o casal possui hoje (investimentos + caixa) descontando as faturas em aberto dos cartões.',
+          formula: 'Patrimônio Líquido = Carteira (Caixinhas + Ações + Café + Dinheiro) + Caixa Disponível − Faturas',
+          note: 'Caixinhas, ações e contas atualizam automaticamente via Open Finance e Google Finance; o café acompanha a cotação CEPEA.'
+        },
+        reserva: {
+          title: 'Reserva de Emergência (6 meses)',
+          desc: 'Mede quanto da meta de 6 meses de custo de vida essencial vocês já têm acumulado em ativos de liquidez imediata.',
+          formula: 'Progresso = (Caixinhas + Dinheiro Físico) ÷ Alvo de 6 meses essenciais',
+          note: 'O alvo dinâmico acompanha automaticamente a base de despesas essenciais configurada na planilha.'
+        }
+      };
+
+      document.addEventListener('click', e => {
+        const btn = e.target.closest?.('[data-info]');
+        if (!btn) return;
+        const doc = INFO_DOCS[btn.dataset.info];
+        if (!doc) return;
+        $('dlgInfoTitle').textContent = doc.title;
+        $('dlgInfoDesc').textContent = doc.desc;
+        $('dlgInfoFormula').textContent = doc.formula;
+        $('dlgInfoNote').textContent = doc.note;
+        $('dlgInfo').showModal();
+      });
+
       // Event bindings
       [$('btnNewTxSide'), $('btnNewTxTop'), $('fabAddTx')].forEach(b => b.addEventListener('click', () => openTxDialog(null)));
       [$('btnOpenConfigSide'), $('btnOpenConfigTop'), $('btnSetupBanner')].forEach(b => b.addEventListener('click', openConfig));
@@ -2192,6 +2304,7 @@
       [$('btnCloseTx'), $('btnCancelTx')].forEach(b => b.addEventListener('click', () => $('dlgTx').close()));
       [$('btnCloseInv'), $('btnCancelInv')].forEach(b => b.addEventListener('click', () => $('dlgInv').close()));
       [$('btnCloseBudget'), $('btnCancelBudget')].forEach(b => b.addEventListener('click', () => $('dlgBudget').close()));
+      [$('btnCloseInfo'), $('btnOkInfo')].forEach(b => b.addEventListener('click', () => $('dlgInfo').close()));
       $('btnRefresh').addEventListener('click', () => fetchData($('monthSelect').value));
       $('monthSelect').addEventListener('change', e => fetchData(e.target.value));
 
