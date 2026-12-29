@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Finanças do Casal">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0f172a"/>
+      <stop offset="55%" stop-color="#133444"/>
+      <stop offset="100%" stop-color="#0f5e59"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0" y1="1" x2="1" y2="0">
+      <stop offset="0%" stop-color="#14b8a6"/>
+      <stop offset="100%" stop-color="#34d399"/>
+    </linearGradient>
+  </defs>
+  <!-- Rounded flat tile -->
+  <rect width="512" height="512" rx="116" fill="url(#bg)"/>
+  <!-- Flat wallet body -->
+  <rect x="96" y="164" width="320" height="224" rx="44" fill="#1e293b" stroke="#2dd4bf" stroke-opacity="0.28" stroke-width="6"/>
+  <!-- Top flap accent -->
+  <path d="M136 164 L328 112 C348 106 368 118 372 138 L378 164 Z" fill="url(#accent)"/>
+  <!-- Rising bars inside wallet -->
+  <rect x="148" y="286" width="38" height="58" rx="12" fill="#38bdf8"/>
+  <rect x="204" y="246" width="38" height="98" rx="12" fill="#2dd4bf"/>
+  <rect x="260" y="206" width="38" height="138" rx="12" fill="#34d399"/>
+  <!-- Wallet clasp pill -->
+  <rect x="334" y="248" width="96" height="64" rx="22" fill="#0f172a" stroke="#2dd4bf" stroke-width="8"/>
+  <circle cx="368" cy="280" r="13" fill="#34d399"/>
+</svg>
