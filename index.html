@@ -1912,8 +1912,11 @@
         try {
           const sep = url.includes('?') ? '&' : '?';
           const qMes = mes ? `&mes=${encodeURIComponent(mes)}` : '';
+          const t0 = performance.now();
           const resp = await fetch(`${url}${sep}token=${encodeURIComponent(token)}${qMes}`, { cache: 'no-store' });
-          const data = await resp.json();
+          const txt = await resp.text();
+          const tNet = performance.now() - t0;
+          const data = JSON.parse(txt);
           if (!data.ok) throw new Error(data.error || 'Erro ao ler planilha');
           currentData = data;
           try { localStorage.setItem(STORAGE_CACHE, JSON.stringify(data)); } catch (_) {}
@@ -1921,7 +1924,12 @@
           if (data.updated_at) {
             $('sideUpdated').textContent = `Atualizado: ${data.updated_at.slice(11, 16)} BRT`;
           }
+          const tR = performance.now();
           renderAll(data);
+          const perf = { total_rede_ms: Math.round(tNet), servidor_ms: data.server_ms ?? null, troca_de_mes: data.mes_switch ?? null, kb: Math.round(txt.length / 1024), render_ms: Math.round(performance.now() - tR) };
+          window.__perf = perf; console.table(perf);
+          $('sideUpdated').title = `Rede ${perf.total_rede_ms}ms • servidor ${perf.servidor_ms ?? '?'}ms • ${perf.kb}KB • render ${perf.render_ms}ms`;
+          $('sideUpdated').textContent += ` • ${(perf.total_rede_ms / 1000).toFixed(1)}s`;
         } catch (err) {
           setStatus('warn', 'Erro na conexão');
           showToast(`Erro: ${err.message}`);
