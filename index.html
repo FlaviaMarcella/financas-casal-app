@@ -1968,7 +1968,7 @@
         const resp = await fetch(url, {
           method: 'POST',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({ ...payload, secret: token })
+          body: JSON.stringify({ ...payload, secret: token, mes_ref: $('monthSelect').value || '' })
         });
         const res = await resp.json();
         if (!res.ok) throw new Error(res.error || 'Falha ao salvar na planilha');
@@ -2917,6 +2917,10 @@
         }
       } catch (_) {}
       fetchData();
+      // Service Worker: abre o app instantaneamente (casca em cache) — dados continuam vindo da rede
+      if ('serviceWorker' in navigator && location.protocol === 'https:') {
+        navigator.serviceWorker.register('sw.js').catch(() => {});
+      }
       // ================= MOBILE POLISH =================
       (() => {
         const MORE = ['orcamento','patrimonio','widgets'];
