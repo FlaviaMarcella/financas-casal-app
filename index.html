@@ -1752,7 +1752,12 @@
       }
 
       function renderLancamentos(data) {
-        const all = data.lancamentos || [];
+        const reviewList = Array.isArray(data.lancamentos_revisar)
+          ? data.lancamentos_revisar
+          : (data.lancamentos || []).filter(t => t.categoria === 'Outros / A Revisar' && t.status !== 'Ignorado');
+        $('txOnlyReview').textContent = `⚠️ Em revisão (${reviewList.length}) • todas as datas`;
+
+        const all = onlyReview ? reviewList : (data.lancamentos || []);
         // Populate account filter once per load
         const selConta = $('txFilterConta');
         const prevConta = selConta.value;
@@ -1765,14 +1770,15 @@
         const fTipo = $('txFilterTipo').value;
 
         const filtered = all.filter(t => {
-          if (onlyReview && t.categoria !== 'Outros / A Revisar') return false;
           if (fConta && t.conta !== fConta) return false;
           if (fTipo && t.tipo !== fTipo) return false;
-          if (q && !`${t.descricao} ${t.categoria} ${t.conta} ${t.escopo}`.toLowerCase().includes(q)) return false;
+          if (q && !`${t.descricao} ${t.categoria} ${t.conta} ${t.escopo} ${t.data}`.toLowerCase().includes(q)) return false;
           return true;
         });
 
-        $('txCountLabel').textContent = `${filtered.length} de ${all.length}`;
+        $('txCountLabel').textContent = onlyReview
+          ? `${filtered.length} em revisão (todas as datas)`
+          : `${filtered.length} de ${all.length}`;
         const tbody = $('txTableBody');
         if (!filtered.length) {
           tbody.innerHTML = '<tr><td colspan="7" class="card-sub">Nenhum lançamento encontrado para os filtros selecionados.</td></tr>';
