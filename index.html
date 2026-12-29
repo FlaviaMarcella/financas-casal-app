@@ -1222,6 +1222,7 @@
                 <h2 class="card-title">Orçamento do Casal por Categoria</h2>
                 <div class="card-sub">Teto percentual baseado na renda mensal de referência</div>
               </div>
+              <button type="button" class="btn primary" id="btnEditBudget">✏️ Editar distribuição (%)</button>
             </div>
             <div id="orcamentoFullList"></div>
           </div>
@@ -1419,6 +1420,35 @@
       <div class="dialog-actions">
         <button type="button" class="btn" id="btnCancelInv">Cancelar</button>
         <button type="submit" class="btn primary" id="btnSaveInv">Atualizar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- DIALOG: EDITAR ORÇAMENTO PERCENTUAL E RENDA BASE -->
+  <dialog id="dlgBudget" closedby="any" aria-labelledby="dlgBudgetTitle" style="inline-size: min(560px, calc(100vw - 24px));">
+    <div class="dialog-head">
+      <h2 id="dlgBudgetTitle">Editar Orçamento (% da Renda Base)</h2>
+      <button type="button" class="icon-btn" id="btnCloseBudget" aria-label="Fechar">✕</button>
+    </div>
+    <form id="formBudget" novalidate>
+      <div class="field-row">
+        <div class="field">
+          <label for="bdRendaFlavia">Renda Base — Flávia (R$)</label>
+          <input type="number" id="bdRendaFlavia" required min="0" step="0.01">
+        </div>
+        <div class="field">
+          <label for="bdRendaGabriel">Renda Base — Gabriel (R$)</label>
+          <input type="number" id="bdRendaGabriel" required min="0" step="0.01">
+        </div>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 12px;border-radius:11px;background:var(--surface-2);margin-block-end:12px;font-size:0.82rem;">
+        <span>Renda Base Total: <strong id="bdRendaTotal">R$ 0,00</strong></span>
+        <span class="badge soft-ok" id="bdTotalPctBadge">Total: 100,0%</span>
+      </div>
+      <div id="bdRowsContainer" style="max-block-size:44dvh;overflow-y:auto;padding-inline-end:4px;"></div>
+      <div class="dialog-actions">
+        <button type="button" class="btn" id="btnCancelBudget">Cancelar</button>
+        <button type="submit" class="btn primary" id="btnSaveBudget">Salvar orçamento na planilha</button>
       </div>
     </form>
   </dialog>
@@ -2063,12 +2093,97 @@
         showToast('Credenciais removidas deste navegador.');
       });
 
+      // Budget Editor (Config!B9:B10 + Config!F8:F21)
+      function recalcBudgetModal() {
+        const rf = Number($('bdRendaFlavia').value) || 0;
+        const rg = Number($('bdRendaGabriel').value) || 0;
+        const total = rf + rg;
+        $('bdRendaTotal').textContent = total.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+
+        let somaPct = 0;
+        document.querySelectorAll('[data-bd-row]').forEach(inp => {
+          const pct = Number(inp.value) || 0;
+          somaPct += pct;
+          const valSpan = document.querySelector(`[data-bd-val="${inp.dataset.bdRow}"]`);
+          if (valSpan) {
+            valSpan.textContent = ((total * pct) / 100).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+          }
+        });
+        const badge = $('bdTotalPctBadge');
+        const diff = Math.round((somaPct - 100) * 10) / 10;
+        if (Math.abs(diff) < 0.05) {
+          badge.className = 'badge soft-ok';
+          badge.textContent = 'Total: 100,0% ✓';
+        } else if (diff < 0) {
+          badge.className = 'badge soft-warn';
+          badge.textContent = `Total: ${somaPct.toFixed(1).replace('.', ',')}% (faltam ${Math.abs(diff).toFixed(1).replace('.', ',')}%)`;
+        } else {
+          badge.className = 'badge soft-bad';
+          badge.textContent = `Total: ${somaPct.toFixed(1).replace('.', ',')}% (passou ${diff.toFixed(1).replace('.', ',')}%)`;
+        }
+      }
+
+      function openBudgetDialog() {
+        const cfg = currentData?.orcamento_config;
+        if (!cfg || !cfg.itens?.length) {
+          showToast('Atualize o Apps Script para a versão mais recente para editar o orçamento.');
+          return;
+        }
+        $('bdRendaFlavia').value = cfg.renda_flavia || 0;
+        $('bdRendaGabriel').value = cfg.renda_gabriel || 0;
+        $('bdRowsContainer').innerHTML = cfg.itens.map(it => `
+          <div style="display:grid;grid-template-columns:1fr 86px 96px;align-items:center;gap:8px;padding-block:6px;border-block-end:1px solid var(--border);font-size:0.82rem;">
+            <label for="bdPct_${it.row}" style="margin:0;font-weight:600;">${esc(it.nome)}</label>
+            <div style="display:flex;align-items:center;gap:4px;">
+              <input type="number" id="bdPct_${it.row}" data-bd-row="${it.row}" value="${it.pct}" min="0" max="100" step="0.5" style="padding:6px 8px;text-align:end;">
+              <span>%</span>
+            </div>
+            <span data-bd-val="${it.row}" style="text-align:end;color:var(--muted);font-variant-numeric:tabular-nums;">R$ 0,00</span>
+          </div>
+        `).join('');
+        $('bdRowsContainer').querySelectorAll('input').forEach(inp => inp.addEventListener('input', recalcBudgetModal));
+        recalcBudgetModal();
+        $('dlgBudget').showModal();
+      }
+
+      $('bdRendaFlavia').addEventListener('input', recalcBudgetModal);
+      $('bdRendaGabriel').addEventListener('input', recalcBudgetModal);
+
+      $('formBudget').addEventListener('submit', async e => {
+        e.preventDefault();
+        const btn = $('btnSaveBudget');
+        btn.disabled = true;
+        btn.textContent = 'Salvando…';
+        try {
+          const itens = [...document.querySelectorAll('[data-bd-row]')].map(inp => ({
+            row: Number(inp.dataset.bdRow),
+            pct: Number(inp.value) || 0
+          }));
+          await postAction({
+            action: 'update_budget',
+            renda_flavia: Number($('bdRendaFlavia').value) || 0,
+            renda_gabriel: Number($('bdRendaGabriel').value) || 0,
+            itens
+          });
+          $('dlgBudget').close();
+          showToast('Orçamento atualizado na planilha!');
+          await fetchData($('monthSelect').value);
+        } catch (err) {
+          showToast(`Erro: ${err.message}`);
+        } finally {
+          btn.disabled = false;
+          btn.textContent = 'Salvar orçamento na planilha';
+        }
+      });
+
       // Event bindings
       [$('btnNewTxSide'), $('btnNewTxTop'), $('fabAddTx')].forEach(b => b.addEventListener('click', () => openTxDialog(null)));
       [$('btnOpenConfigSide'), $('btnOpenConfigTop'), $('btnSetupBanner')].forEach(b => b.addEventListener('click', openConfig));
+      $('btnEditBudget').addEventListener('click', openBudgetDialog);
       $('btnCloseConfig').addEventListener('click', () => $('dlgConfig').close());
       [$('btnCloseTx'), $('btnCancelTx')].forEach(b => b.addEventListener('click', () => $('dlgTx').close()));
       [$('btnCloseInv'), $('btnCancelInv')].forEach(b => b.addEventListener('click', () => $('dlgInv').close()));
+      [$('btnCloseBudget'), $('btnCancelBudget')].forEach(b => b.addEventListener('click', () => $('dlgBudget').close()));
       $('btnRefresh').addEventListener('click', () => fetchData($('monthSelect').value));
       $('monthSelect').addEventListener('change', e => fetchData(e.target.value));
 
