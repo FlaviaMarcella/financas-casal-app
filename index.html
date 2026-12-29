@@ -1900,7 +1900,7 @@
         $('mobStatus').textContent = text;
       }
 
-      async function fetchData(mes = '') {
+      async function fetchData(mes = '', fresh = false) {
         const { url, token } = getCreds();
         if (!url || !token) {
           $('setupBanner').hidden = false;
@@ -1912,8 +1912,9 @@
         try {
           const sep = url.includes('?') ? '&' : '?';
           const qMes = mes ? `&mes=${encodeURIComponent(mes)}` : '';
+          const qFresh = fresh ? '&fresh=1' : '';
           const t0 = performance.now();
-          const resp = await fetch(`${url}${sep}token=${encodeURIComponent(token)}${qMes}`, { cache: 'no-store' });
+          const resp = await fetch(`${url}${sep}token=${encodeURIComponent(token)}${qMes}${qFresh}`, { cache: 'no-store' });
           const txt = await resp.text();
           const tNet = performance.now() - t0;
           const data = JSON.parse(txt);
@@ -1926,9 +1927,9 @@
           }
           const tR = performance.now();
           renderAll(data);
-          const perf = { total_rede_ms: Math.round(tNet), servidor_ms: data.server_ms ?? null, troca_de_mes: data.mes_switch ?? null, kb: Math.round(txt.length / 1024), render_ms: Math.round(performance.now() - tR) };
+          const perf = { total_rede_ms: Math.round(tNet), servidor_ms: data.server_ms ?? null, troca_de_mes: data.mes_switch ?? null, cache: !!data.from_cache, kb: Math.round(txt.length / 1024), render_ms: Math.round(performance.now() - tR) };
           window.__perf = perf; console.table(perf);
-          $('sideUpdated').title = `Rede ${perf.total_rede_ms}ms • servidor ${perf.servidor_ms ?? '?'}ms • ${perf.kb}KB • render ${perf.render_ms}ms`;
+          $('sideUpdated').title = `${perf.cache ? '⚡ cache • ' : ''}Rede ${perf.total_rede_ms}ms • servidor ${perf.servidor_ms ?? '?'}ms • ${perf.kb}KB • render ${perf.render_ms}ms`;
           $('sideUpdated').textContent += ` • ${(perf.total_rede_ms / 1000).toFixed(1)}s`;
         } catch (err) {
           setStatus('warn', 'Erro na conexão');
@@ -2839,7 +2840,7 @@
       [$('btnCloseBudget'), $('btnCancelBudget')].forEach(b => b.addEventListener('click', () => $('dlgBudget').close()));
       [$('btnCloseInfo'), $('btnOkInfo')].forEach(b => b.addEventListener('click', () => $('dlgInfo').close()));
       [$('btnCloseCatDetail'), $('btnOkCatDetail')].forEach(b => b.addEventListener('click', () => $('dlgCatDetail').close()));
-      $('btnRefresh').addEventListener('click', () => fetchData($('monthSelect').value));
+      $('btnRefresh').addEventListener('click', () => fetchData($('monthSelect').value, true));
       $('monthSelect').addEventListener('change', e => fetchData(e.target.value));
 
       // Consolidado & Cartão controles
@@ -2920,7 +2921,7 @@
           if (!tracking) return;
           const t = e.changedTouches[0]; const dx = t.clientX - sx, dy = t.clientY - sy;
           ptr.style.transform = '';
-          if (ptrOn && dy > 90 && Math.abs(dx) < dy / 2) { fetchData(sel.value); }
+          if (ptrOn && dy > 90 && Math.abs(dx) < dy / 2) { fetchData(sel.value, true); }
           else if (activeTab === 'resumo' && Math.abs(dx) > 80 && Math.abs(dy) < Math.abs(dx) / 2) {
             const i = sel.selectedIndex + (dx < 0 ? 1 : -1);
             if (i >= 0 && i < sel.options.length) { sel.selectedIndex = i; sel.dispatchEvent(new Event('change')); }
